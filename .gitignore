@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build artifacts
+PromptEN.app/
+*.iconset/
+*.zip
+.build/
+DerivedData/
+
+# Local scratch
+*.log

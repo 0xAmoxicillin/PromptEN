@@ -1,0 +1,420 @@
+import AppKit
+import QuartzCore
+import SwiftUI
+
+/// Hosting view that accepts the very first click even when PromptEN is not the active app.
+/// Without this, clicking a button / drag grip in an inactive panel is swallowed by activation
+/// (users had to click 2-3 times before the control reacted).
+final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+final class FloatingTranslatorPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+
+    init(contentRect: NSRect) {
+        super.init(
+            contentRect: contentRect,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        isFloatingPanel = true
+        level = .floating
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        appearance = NSAppearance(named: .darkAqua)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
+        isMovableByWindowBackground = false
+        hidesOnDeactivate = false
+        isReleasedWhenClosed = false
+        minSize = NSSize(width: 170, height: 38)
+    }
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private var statusItem: NSStatusItem!
+    private var contextMenu: NSMenu!
+    private var panel: FloatingTranslatorPanel!
+    private let settings = AppSettings.shared
+    private var viewModel: TranslatorViewModel!
+    private var lastExternalApp: NSRunningApplication?
+    private var isResizingProgrammatically = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+        setupMainMenuForEditShortcuts()
+
+        viewModel = TranslatorViewModel()
+        viewModel.onRequestReturnToPreviousApp = { [weak self] in
+            self?.syncActivationStyleForMode()
+            self?.returnFocusToPreviousApp()
+        }
+        viewModel.onRequestHideCompletely = { [weak self] in
+            self?.hidePanelCompletely()
+        }
+        viewModel.onRequestExpandAndFocus = { [weak self] in
+            self?.activateAndFocusPanel()
+        }
+        viewModel.onLayoutSizeChanged = { [weak self] targetSize in
+            self?.syncActivationStyleForMode()
+            self?.applyPanelSizeAtomically(to: targetSize)
+        }
+
+        observeFrontmostExternalApp()
+        setupFloatingPanel()
+        setupStatusBarItem()
+        setupGlobalHotkey()
+
+        syncActivationStyleForMode()
+        panel.orderFrontRegardless()
+        if viewModel.surfaceMode == .compactWindow {
+            activateAndFocusPanel()
+        }
+    }
+
+    // MARK: - Edit & Window Menu (Cmd+C / Cmd+V / Cmd+A / Cmd+Z / Cmd+W Hide / Cmd+Q Quit)
+
+    private func setupMainMenuForEditShortcuts() {
+        let mainMenu = NSMenu()
+
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "彻底隐藏窗口", action: #selector(hideCompletelyFromMenu), keyEquivalent: "w")
+        appMenu.addItem(withTitle: "缩为迷你灵动岛", action: #selector(collapseToCapsuleAction), keyEquivalent: "m")
+        appMenu.addItem(NSMenuItem.separator())
+        appMenu.addItem(withTitle: "退出 PromptEN", action: #selector(quitApp), keyEquivalent: "q")
+        appMenuItem.submenu = appMenu
+
+        let editMenuItem = NSMenuItem()
+        mainMenu.addItem(editMenuItem)
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        editMenu.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        editMenu.addItem(NSMenuItem.separator())
+        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editMenuItem.submenu = editMenu
+
+        NSApp.mainMenu = mainMenu
+    }
+
+    // MARK: - Activation Style Sync (Non-activating ONLY in Mini Capsule; Normal activating in Expanded mode!)
+
+    private func syncActivationStyleForMode() {
+        guard let panel = panel else { return }
+        switch viewModel.surfaceMode {
+        case .miniCapsule:
+            if !panel.styleMask.contains(.nonactivatingPanel) {
+                panel.styleMask.insert(.nonactivatingPanel)
+            }
+        case .compactWindow:
+            if panel.styleMask.contains(.nonactivatingPanel) {
+                panel.styleMask.remove(.nonactivatingPanel)
+            }
+        }
+    }
+
+    // MARK: - Track Previous Active Application
+
+    private func observeFrontmostExternalApp() {
+        if let current = NSWorkspace.shared.frontmostApplication,
+           current.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            lastExternalApp = current
+        }
+
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+            if app.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+                Task { @MainActor in
+                    self?.lastExternalApp = app
+                }
+            }
+        }
+    }
+
+    // MARK: - Floating Panel & Zero-Flicker Atomic Resize
+
+    private func setupFloatingPanel() {
+        let size = viewModel.desiredPanelSize
+        let initialRect = NSRect(origin: .zero, size: size)
+        panel = FloatingTranslatorPanel(contentRect: initialRect)
+        panel.delegate = self
+
+        let rootView = FloatingMainView(
+            viewModel: viewModel,
+            settings: settings,
+            onHideCompletely: { [weak self] in
+                self?.hidePanelCompletely()
+            }
+        )
+        let hosting = FirstMouseHostingView(rootView: rootView)
+        hosting.sizingOptions = []
+        hosting.wantsLayer = true
+        hosting.layer?.backgroundColor = NSColor.clear.cgColor
+        panel.contentView = hosting
+
+        restoreOrPositionTopRight(for: size)
+    }
+
+    private func restoreOrPositionTopRight(for size: NSSize) {
+        let defaults = UserDefaults.standard
+        let fallbackScreen = NSScreen.main ?? NSScreen.screens.first
+        let fallbackVisible = fallbackScreen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+
+        if defaults.object(forKey: "savedAnchorTopY") != nil {
+            let savedRightX = defaults.double(forKey: "savedAnchorRightX")
+            let savedTopY = defaults.double(forKey: "savedAnchorTopY")
+            // Multi-monitor safe: pick the screen whose visible frame contains the saved anchor
+            // instead of always clamping onto NSScreen.main.
+            let anchor = NSPoint(x: savedRightX, y: savedTopY)
+            let targetScreen = NSScreen.screens.first(where: { $0.visibleFrame.insetBy(dx: -1, dy: -1).contains(anchor) }) ?? fallbackScreen
+            let visible = targetScreen?.visibleFrame ?? fallbackVisible
+            var originX = savedRightX - size.width
+            var originY = savedTopY - size.height
+            originX = min(max(visible.minX + 4, originX), visible.maxX - size.width - 4)
+            originY = min(max(visible.minY + 4, originY), visible.maxY - size.height - 4)
+            isResizingProgrammatically = true
+            panel.setFrame(NSRect(origin: NSPoint(x: originX, y: originY), size: size), display: true)
+            isResizingProgrammatically = false
+        } else {
+            let x = fallbackVisible.maxX - size.width - 14
+            let y = fallbackVisible.maxY - size.height - 10
+            panel.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: size), display: true)
+            savePanelAnchor()
+        }
+    }
+
+    private func savePanelAnchor() {
+        guard let panel = panel, !isResizingProgrammatically else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(panel.frame.maxX, forKey: "savedAnchorRightX")
+        defaults.set(panel.frame.maxY, forKey: "savedAnchorTopY")
+    }
+
+    func windowDidMove(_ notification: Notification) {
+        savePanelAnchor()
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        if settings.autoHideOnBlur && viewModel.surfaceMode == .compactWindow {
+            panel.orderOut(nil)
+        }
+    }
+
+    /// Atomic synchronous frame resize (disables implicit CA buffer stretch -> 0ms switch, ZERO black screen flash!)
+    private func applyPanelSizeAtomically(to newSize: NSSize) {
+        guard let panel = panel else { return }
+        let oldFrame = panel.frame
+        if abs(oldFrame.width - newSize.width) < 1 && abs(oldFrame.height - newSize.height) < 1 {
+            return
+        }
+
+        let screen = panel.screen ?? NSScreen.main ?? NSScreen.screens.first
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let anchorRightSide = oldFrame.midX >= visible.midX
+
+        let topY = oldFrame.maxY
+        var newX = anchorRightSide ? (oldFrame.maxX - newSize.width) : oldFrame.minX
+        var newY = topY - newSize.height
+
+        newX = min(max(visible.minX + 4, newX), visible.maxX - newSize.width - 4)
+        newY = min(max(visible.minY + 4, newY), visible.maxY - newSize.height - 4)
+
+        let targetFrame = NSRect(origin: NSPoint(x: newX, y: newY), size: newSize)
+        isResizingProgrammatically = true
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        panel.setFrame(targetFrame, display: true, animate: false)
+        panel.invalidateShadow()
+        CATransaction.commit()
+        isResizingProgrammatically = false
+        savePanelAnchor()
+    }
+
+    private func activateAndFocusPanel() {
+        if let front = NSWorkspace.shared.frontmostApplication,
+           front.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+            lastExternalApp = front
+        }
+        syncActivationStyleForMode()
+        applyPanelSizeAtomically(to: viewModel.desiredPanelSize)
+        NSApp.activate(ignoringOtherApps: true)
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    private func toggleInputBarViaHotkey() {
+        if !panel.isVisible {
+            viewModel.activeTab = .translator
+            viewModel.surfaceMode = .compactWindow
+            activateAndFocusPanel()
+            viewModel.maybeGrabClipboardOnHotkey()
+        } else if viewModel.surfaceMode == .miniCapsule {
+            viewModel.activeTab = .translator
+            viewModel.surfaceMode = .compactWindow
+            activateAndFocusPanel()
+            viewModel.maybeGrabClipboardOnHotkey()
+        } else if panel.isKeyWindow {
+            if settings.autoCollapseToCapsule {
+                viewModel.collapseToCapsule()
+                lastExternalApp?.activate()
+            } else {
+                hidePanelCompletely()
+            }
+        } else {
+            activateAndFocusPanel()
+            viewModel.maybeGrabClipboardOnHotkey()
+        }
+    }
+
+    private func hidePanelCompletely() {
+        panel.orderOut(nil)
+        lastExternalApp?.activate()
+    }
+
+    private func returnFocusToPreviousApp() {
+        lastExternalApp?.activate()
+    }
+
+    // MARK: - Menu Bar Status Item
+
+    private func setupStatusBarItem() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        if let button = statusItem.button {
+            button.image = PromptENBrand.menuBarTemplateImage()
+            button.imagePosition = .imageOnly
+            button.toolTip = "PromptEN · 左键一键显示/隐藏窗口 · 右键更多功能"
+            button.target = self
+            button.action = #selector(statusBarClicked(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
+
+        contextMenu = NSMenu()
+        contextMenu.addItem(withTitle: "展开输入互译小框 (\(settings.hotkeyPreset.shortBadge))", action: #selector(openExpandedFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "显示为迷你灵动岛胶囊", action: #selector(showMiniCapsuleFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "无弹窗秒译剪贴板 (⌘⇧R)", action: #selector(silentTranslateFromMenu), keyEquivalent: "")
+        contextMenu.addItem(NSMenuItem.separator())
+        contextMenu.addItem(withTitle: "接口与快捷键设置...", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
+        contextMenu.addItem(withTitle: "彻底隐藏窗口 (⌘W)", action: #selector(hideCompletelyFromMenu), keyEquivalent: "")
+        contextMenu.addItem(NSMenuItem.separator())
+        contextMenu.addItem(withTitle: "退出 PromptEN", action: #selector(quitApp), keyEquivalent: "q")
+    }
+
+    @objc private func statusBarClicked(_ sender: NSStatusBarButton) {
+        guard let event = NSApp.currentEvent else {
+            toggleVisibilityFromStatusBar()
+            return
+        }
+        if event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
+            statusItem.menu = contextMenu
+            statusItem.button?.performClick(nil)
+            statusItem.menu = nil
+        } else {
+            toggleVisibilityFromStatusBar()
+        }
+    }
+
+    /// Standard intuitive macOS Menu Bar click: visible -> hide completely; hidden -> show!
+    private func toggleVisibilityFromStatusBar() {
+        if panel.isVisible {
+            hidePanelCompletely()
+        } else {
+            viewModel.activeTab = .translator
+            viewModel.surfaceMode = .compactWindow
+            activateAndFocusPanel()
+        }
+    }
+
+    @objc private func showMiniCapsuleFromMenu() {
+        viewModel.surfaceMode = .miniCapsule
+        syncActivationStyleForMode()
+        applyPanelSizeAtomically(to: viewModel.desiredPanelSize)
+        panel.orderFrontRegardless()
+    }
+
+    @objc private func openExpandedFromMenu() {
+        viewModel.expandToInput()
+    }
+
+    @objc private func silentTranslateFromMenu() {
+        if !panel.isVisible {
+            viewModel.surfaceMode = .miniCapsule
+            syncActivationStyleForMode()
+            panel.orderFrontRegardless()
+        }
+        viewModel.silentTranslateClipboard()
+    }
+
+    @objc private func openSettingsFromMenu() {
+        viewModel.activeTab = .settings
+        viewModel.surfaceMode = .compactWindow
+        activateAndFocusPanel()
+    }
+
+    @objc private func hideCompletelyFromMenu() {
+        hidePanelCompletely()
+    }
+
+    @objc private func collapseToCapsuleAction() {
+        viewModel.collapseToCapsule()
+        lastExternalApp?.activate()
+    }
+
+    @objc private func quitApp() {
+        NSApp.terminate(nil)
+    }
+
+    // MARK: - Global Hotkeys
+
+    private func setupGlobalHotkey() {
+        HotkeyManager.shared.onTogglePanel = { [weak self] in
+            Task { @MainActor in
+                self?.toggleInputBarViaHotkey()
+            }
+        }
+        HotkeyManager.shared.onQuickTranslateClipboard = { [weak self] in
+            Task { @MainActor in
+                guard let self = self else { return }
+                if !self.panel.isVisible {
+                    self.viewModel.surfaceMode = .miniCapsule
+                    self.syncActivationStyleForMode()
+                    self.panel.orderFrontRegardless()
+                }
+                self.viewModel.silentTranslateClipboard()
+            }
+        }
+
+        HotkeyManager.shared.register(
+            preset: settings.hotkeyPreset,
+            enableQuickClipboardHotkey: settings.enableQuickClipboardHotkey
+        )
+
+        settings.onHotkeyChanged = { [weak self] in
+            guard let self = self else { return }
+            HotkeyManager.shared.register(
+                preset: self.settings.hotkeyPreset,
+                enableQuickClipboardHotkey: self.settings.enableQuickClipboardHotkey
+            )
+        }
+    }
+}
+
+@main
+struct PromptENMain {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.run()
+    }
+}
