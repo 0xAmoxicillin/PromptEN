@@ -4,7 +4,7 @@
 
 # PromptEN
 
-**中文思考 · 英文表达 —— 为 AI Coding Agent 打造的原生 macOS 悬浮中英互译器**
+**中文思考 · 英文表达 —— 为 AI Coding Agent 打造的原生 macOS 悬浮互译器（自动识别 20+ 语言）**
 
 [![Platform](https://img.shields.io/badge/platform-macOS%2013%2B-000000?logo=apple&logoColor=white)](#快速开始)
 [![Swift](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)](#项目结构)
@@ -12,12 +12,12 @@
 [![Release](https://img.shields.io/badge/release-v1.0.0-6366f1)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4)](#贡献)
 
-超轻量 · 零第三方依赖 · 免费开源 —— 常驻屏幕边缘的「黑曜石灵动胶囊」，
-`⌘⇧R` 一键把剪贴板里的中文 prompt 变成地道美式工程师英文，也能把 Agent 的英文回复译回中文。
+超轻量 · 零第三方依赖 · 开源免费 —— 常驻屏幕边缘的「黑曜石灵动胶囊」。
+`⌘⇧R` 一键把剪贴板里的中文 prompt 变成地道美式工程师英文，也能把 Agent 的英文回复译回中文；**自动识别并互译 20+ 种语言**（中 / 英 / 日 / 韩 / 俄 / 法 / 德 / 西 / 越 / 阿…）。
 
-<img src="docs/demo.gif" width="640" alt="PromptEN demo" />
+<img src="docs/promo.gif" width="720" alt="PromptEN real product demo" />
 
-<sub>🎬 真实操作演示：胶囊 → 展开输入条 → 粘贴自动翻译 → 流式输出 → 绿框完成（见 [docs/demo.gif](docs/demo.gif)）</sub>
+<sub>🎬 真实录屏（Openscreen 一镜到底 · 自动跟随放大）：点开灵动岛用中文写需求 → 回车秒出地道英文 Prompt → 一键「切回粘贴」发给 Claude Code → 日语 / 韩语等 20+ 语种同样一键转英文 · <a href="docs/promo.mp4">高清 MP4</a></sub>
 
 </div>
 
@@ -30,7 +30,7 @@
 | **用模型最擅长的语言下指令**：英文原生表达更贴合海外模型 / Coding Agent 的训练语料与指令分布，「中文思考，英文表达」更稳、更少歧义 | 中 → 英自动识别，输出地道的美式硅谷工程师英文，而不是逐字直译 |
 | **中文直译 ≠ 好 prompt**：接口/入参/越权这类词直译成 interface / abnormal / unauthorized 会让 Agent 理解跑偏 | 内置面向 AI Coding Agent 的术语与风格规则：endpoint、IDOR、authorization bypass、unexpected response… 可选 Claude Code / Codex / Gemini 风格，支持「直译」与「结构化增强 / 提炼」 |
 | **别再来回复制到聊天框**：跟海外同事、跨境沟通、看 Agent 的英文回复，以前要复制到 DeepSeek / 豆包翻译再复制回来 | 悬浮胶囊 + `⌘⇧R` 零弹窗秒译剪贴板：选中 → `⌘X` → `⌘⇧R` → 胶囊变绿 → `⌘V`，光标不离开原窗口 |
-| **API 又贵又慢** | 默认自动跟随本机 **Magpie** 局域网网关（免费模型开箱即用），也支持任意 OpenAI 兼容中转站、Gemini、Claude；停笔预推理 + 双路竞速 + 缓存，把免费模型的速度榨干 |
+| **模型后端自由选** | 若本机已配置 **Magpie** 局域网网关，PromptEN 自动发现并跟随（推荐搭配你网关里已有的免费 / 快速模型）；也支持任意 OpenAI 兼容中转站、Gemini、Claude。模型与费用取决于你自己配置的接口；PromptEN 负责用停笔预推理 + 双路竞速 + 缓存让任何模型都更快更稳 |
 
 ## 核心特性
 
@@ -41,8 +41,8 @@
 - **智能双向互译 + 20+ 语言**：自动识别任意语言；`智能互译`（中→英 / 任意外语→中）；日/韩/俄/法/德/西/葡/越/阿/泰/意/土/印尼/荷/波/乌/印地… 以及任意自定义语种；一键回译
 - **AI Agent 专用 Prompt 引擎**：面向 Claude Code / OpenAI Codex / Google Gemini 的术语校准与风格规则；`直译` / `结构化增强` / `要点提炼` 三种模式
 - **`CodeLiteralShield` 代码块保护**：翻译前把 ≥60 字符的多行 ` ``` ` 代码块替换为 `[[CODE_BLOCK_n]]` 占位符，译后原样回填——代码块 100% 零改动，行内代码 / 路径 / URL 由提示词约束保留
-- **免费模型全栈加速**：停笔 `0.75s` 静默预推理 · TLS/TCP 连接预热 · `2.6s` 慢节点双路竞速（主请求已出字或限流时自动放弃兜底，绝不空等）· `429/503` 自动退避重试 · 模型能力记忆（Qwen3 `enable_thinking: false` / Gemini `thinkingBudget: 0` / `reasoning_effort: low`，不支持则毫秒级无感降级）· 80 条内存缓存
-- **多后端**：Magpie 局域网自动跟随（读取 `~/.config/magpie/gateway.json` 与物理网卡 IP，离线回退 `127.0.0.1`）· OpenAI 兼容中转 · Gemini · Claude
+- **通用模型加速引擎（任何模型都快且准）**：停笔 `0.75s` 静默预推理 · TLS/TCP 连接预热 · `2.6s` 慢节点双路竞速（主请求已出字或限流时自动放弃兜底，绝不空等）· `429/503` 自动退避重试 · 模型能力记忆（Qwen3 `enable_thinking: false` / Gemini `thinkingBudget: 0` / `reasoning_effort: low`，不支持则毫秒级无感降级）· 80 条内存缓存
+- **多后端**：Magpie 局域网自动跟随（读取 `~/.config/magpie/gateway.json` 与物理网卡 IP，离线回退 `127.0.0.1`；模型与额度由你的 Magpie 配置决定）· OpenAI 兼容中转 · Gemini · Claude
 - **4 套皮肤**：黑曜石 / 熔金 / 极光 / 霓虹，设置页实时切换
 - **原生轻量**：纯 Swift + AppKit/SwiftUI，无任何第三方依赖，单条 `swiftc` 命令编译；`LSUIElement` 无 Dock 图标，常驻菜单栏
 - **安全**：API Key 存 macOS 登录钥匙串（Keychain），旧版 UserDefaults 明文自动迁移；Gemini Key 只走 `x-goog-api-key` 请求头，不进 URL；翻译历史仅本地保存最近 15 条
@@ -55,15 +55,19 @@
 | **真实翻译结果（中 → 英）** | **设置页 · 换肤** |
 | <img src="docs/screenshots/result.png" width="420" alt="translation result" /> | <img src="docs/screenshots/settings.png" width="420" alt="settings & skins" /> |
 
+**操作演示 GIF（原始录屏）**
+
+<img src="docs/demo.gif" width="560" alt="PromptEN operation demo" />
+
 <div align="center">
 <img src="docs/logo-anim.gif" width="220" alt="PromptEN logo animation" />
 
-<sub>🎥 8 秒产品宣传短片：[docs/promo.mp4](docs/promo.mp4) · Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png)</sub>
+<sub>Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 动画：[docs/logo-anim.gif](docs/logo-anim.gif) · 宣传短片：[docs/promo.mp4](docs/promo.mp4) · Logo 开场片：[docs/logo-intro.mp4](docs/logo-intro.mp4)</sub>
 </div>
 
 ## 实测速度
 
-> 测试环境：Apple M3 · macOS 26.7.3 · Magpie 局域网网关 · 免费模型 `auto/hy4flash-free` · 2026-12-15 实测。实际耗时受模型负载与网络影响，仅供参考。
+> 测试环境：Apple M3 · macOS 26.7.3 · 经本机 Magpie 网关调用的 `auto/hy4flash-free` 模型（模型与额度由 Magpie 配置决定）· 2026-12-15 实测。实际耗时受模型负载与网络影响，仅供参考。
 
 | 场景 | 首 token | 完整译文 | 备注 |
 | --- | --- | --- | --- |
@@ -187,8 +191,8 @@ PromptEN/
 
 **PromptEN** is a tiny native macOS floating translator built for AI coding agents (Claude Code, OpenAI Codex, Google Gemini). *Think in Chinese, prompt in English.*
 
-- `⌘⇧R` — silently translate your clipboard: Chinese → idiomatic US Silicon Valley engineering English (or any foreign language → Chinese). Your cursor never leaves the terminal / IDE.
-- `⌘⇧E` — open the Spotlight-style input bar with streaming results; 20+ languages; `直译` / structured-enhancement modes; agent-specific prompt rules; `CodeLiteralShield` keeps multi-line code blocks untouched.
+- `⌘⇧R` — silently translate your clipboard: Chinese → idiomatic US Silicon Valley engineering English, or English / Japanese / Korean / Russian / French … → Chinese. 20+ languages are auto-detected. Your cursor never leaves the terminal / IDE.
+- `⌘⇧E` — open the Spotlight-style input bar with streaming results; `直译` / structured-enhancement modes; agent-specific prompt rules; `CodeLiteralShield` keeps multi-line code blocks untouched.
 - Works with a local Magpie gateway (auto-discovered on your LAN) or any OpenAI-compatible relay, Gemini, or Claude endpoint. API keys live in the macOS Keychain.
 - 4 skins, zero third-party dependencies, single `swiftc` build, MIT licensed.
 

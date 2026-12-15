@@ -1257,16 +1257,15 @@ struct FloatingMainView: View {
     }
 }
 
-/// Dedicated AppKit window drag area that calls `window.performDrag(with: event)` cleanly on mouseDown
+/// Marks a dedicated drag area. The panel moves itself (`FloatingTranslatorPanel.sendEvent`),
+/// so the grip only takes the press and keeps it from the views behind it.
 final class DragGripNSView: NSView {
-    override var mouseDownCanMoveWindow: Bool { true }
+    override var mouseDownCanMoveWindow: Bool { false }
 
     /// Start dragging on the very first click even when PromptEN is not the active app.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    override func mouseDown(with event: NSEvent) {
-        window?.performDrag(with: event)
-    }
+    override func mouseDown(with event: NSEvent) {}
 }
 
 struct WindowDragGrip: NSViewRepresentable {

@@ -13,6 +13,75 @@ final class FloatingTranslatorPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
+    /// Where a press that may turn into a window drag started (screen point, window origin).
+    private var dragStart: (mouse: NSPoint, origin: NSPoint)?
+    private var isDraggingWindow = false
+
+    /// The panel moves itself: a press anywhere but text, AppKit controls and scroll views drags
+    /// the panel once the pointer has travelled a few points, so moving it no longer depends on
+    /// hitting the small grip, and a plain click still reaches the SwiftUI button under it.
+    /// Moving by hand rather than with `performDrag` also keeps an app activation that lands
+    /// mid-gesture from cancelling the drag.
+    override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown:
+            isDraggingWindow = false
+            dragStart = nil
+            if startsWindowDrag(event) {
+                dragStart = (mouse: NSEvent.mouseLocation, origin: frame.origin)
+            }
+        case .leftMouseDragged:
+            if let start = dragStart {
+                let mouse = NSEvent.mouseLocation
+                if !isDraggingWindow && hypot(mouse.x - start.mouse.x, mouse.y - start.mouse.y) >= 3 {
+                    isDraggingWindow = true
+                }
+                if isDraggingWindow {
+                    setFrameOrigin(NSPoint(x: start.origin.x + mouse.x - start.mouse.x,
+                                           y: start.origin.y + mouse.y - start.mouse.y))
+                    return
+                }
+            }
+        case .leftMouseUp:
+            dragStart = nil
+            if isDraggingWindow {
+                isDraggingWindow = false
+                // Release the press SwiftUI saw on mouse-down far from every control, so the
+                // button the drag started on does not fire once the panel is dropped.
+                if let release = NSEvent.mouseEvent(
+                    with: .leftMouseUp,
+                    location: NSPoint(x: -10_000, y: -10_000),
+                    modifierFlags: event.modifierFlags,
+                    timestamp: event.timestamp,
+                    windowNumber: windowNumber,
+                    context: nil,
+                    eventNumber: event.eventNumber,
+                    clickCount: 1,
+                    pressure: 0
+                ) {
+                    super.sendEvent(release)
+                }
+                return
+            }
+        default:
+            break
+        }
+        super.sendEvent(event)
+    }
+
+    /// True unless the press lands on text, an AppKit control or inside a scroll view.
+    private func startsWindowDrag(_ event: NSEvent) -> Bool {
+        guard let content = contentView, let root = content.superview else { return false }
+        var view = content.hitTest(root.convert(event.locationInWindow, from: nil))
+        guard view != nil else { return false }
+        while let current = view, current !== content {
+            if current is DragGripNSView { return true }
+            if current is NSText || current is NSControl || current is NSScrollView { return false }
+            view = current.superview
+        }
+        return true
+    }
+
     init(contentRect: NSRect) {
         super.init(
             contentRect: contentRect,
@@ -105,20 +174,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = mainMenu
     }
 
-    // MARK: - Activation Style Sync (Non-activating ONLY in Mini Capsule; Normal activating in Expanded mode!)
+    // MARK: - Activation Style (the panel stays non-activating in every mode)
 
+    /// `.nonactivatingPanel` used to be removed at runtime for the expanded window. Flipping that
+    /// bit once the panel exists leaves the WindowServer's activation state out of step with
+    /// AppKit: a click on the inactive panel then sometimes waited for a full app activation
+    /// (buttons felt sticky) and sometimes cancelled the window drag. The bit never changes now;
+    /// the expanded window activates PromptEN right after it becomes key (`windowDidBecomeKey`).
     private func syncActivationStyleForMode() {
-        guard let panel = panel else { return }
-        switch viewModel.surfaceMode {
-        case .miniCapsule:
-            if !panel.styleMask.contains(.nonactivatingPanel) {
-                panel.styleMask.insert(.nonactivatingPanel)
-            }
-        case .compactWindow:
-            if panel.styleMask.contains(.nonactivatingPanel) {
-                panel.styleMask.remove(.nonactivatingPanel)
-            }
-        }
+        guard let panel = panel, !panel.styleMask.contains(.nonactivatingPanel) else { return }
+        panel.styleMask.insert(.nonactivatingPanel)
     }
 
     // MARK: - Track Previous Active Application
@@ -209,6 +274,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func windowDidResignKey(_ notification: Notification) {
         if settings.autoHideOnBlur && viewModel.surfaceMode == .compactWindow {
             panel.orderOut(nil)
+        }
+    }
+
+    /// The expanded window takes typing, the Edit menu and copy-and-return like a normal window,
+    /// which needs PromptEN to be the active app. Activate after the click that made the panel
+    /// key has been handled, not before it, so the click itself never waits for the app switch.
+    func windowDidBecomeKey(_ notification: Notification) {
+        guard viewModel.surfaceMode == .compactWindow, !NSApp.isActive else { return }
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
         }
     }
 
