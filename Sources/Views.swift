@@ -311,11 +311,13 @@ struct FloatingMainView: View {
     }
 
     private var islandGlowMood: IslandGlowMood {
+        if viewModel.isVoiceActive { return .listening }
         if viewModel.isTranslating { return .working }
         switch viewModel.capsuleState {
         case .working: return .working
         case .success: return .success
         case .error: return .error
+        case .listening: return .listening
         case .idle: break
         }
         if viewModel.isStatusError { return .error }
@@ -328,13 +330,13 @@ struct FloatingMainView: View {
             isCapsule: viewModel.surfaceMode == .miniCapsule,
             mood: islandGlowMood,
             showMascot: settings.showClaudeMascot,
-            runwayWidth: viewModel.surfaceMode == .miniCapsule ? 218 : 392,
+            runwayWidth: viewModel.surfaceMode == .miniCapsule ? CapsuleMetrics.width : 392,
             skin: settings.skin
         ) {
             switch viewModel.surfaceMode {
             case .miniCapsule:
                 miniCapsuleView
-                    .frame(width: 218, height: 38)
+                    .frame(width: CapsuleMetrics.width, height: 38)
             case .compactWindow:
                 expandedCompactView
                     .frame(width: 392)
@@ -362,7 +364,7 @@ struct FloatingMainView: View {
                 .help("按住拖动灵动岛位置")
 
             Button {
-                viewModel.silentTranslateClipboard()
+                viewModel.capsulePrimaryTapped()
             } label: {
                 HStack(spacing: 5) {
                     capsuleIndicatorIcon
@@ -376,7 +378,16 @@ struct FloatingMainView: View {
             }
             .buttonStyle(.plain)
             .panelControl(dragAfter: 6)
-            .help("无弹窗秒译剪贴板 (⌘⇧R)：复制文字后点一下自动互译并写回剪贴板")
+            .help("秒译 (⌘⇧R)：复制中文后点一下，自动翻译并替换原文；复制的是外语则译成中文写回剪贴板")
+
+            CapsuleMicKey(
+                isListening: viewModel.isVoiceActive,
+                level: viewModel.voiceLevel,
+                hotkeyBadge: settings.voiceHotkey.shortBadge
+            ) {
+                viewModel.toggleVoice(intoPanel: false)
+            }
+            .panelControl(dragAfter: 6)
 
             Rectangle()
                 .fill(Color.white.opacity(0.10))
@@ -396,7 +407,11 @@ struct FloatingMainView: View {
             .help("展开输入条 (\(settings.hotkeyPreset.shortBadge))")
 
             Button {
-                onHideCompletely()
+                if viewModel.isVoiceActive {
+                    viewModel.cancelVoice()
+                } else {
+                    onHideCompletely()
+                }
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 9.5, weight: .bold))
@@ -411,6 +426,9 @@ struct FloatingMainView: View {
         .frame(height: 38)
         .contextMenu {
             Button("展开输入小框") { viewModel.expandToInput() }
+            Button(viewModel.isVoiceActive ? "结束语音并输入" : "🎙 语音输入（\(settings.voiceHotkey.shortBadge)）") {
+                viewModel.toggleVoice(intoPanel: false)
+            }
             Button("打开设置...") {
                 viewModel.activeTab = .settings
                 viewModel.surfaceMode = .compactWindow
@@ -435,6 +453,8 @@ struct FloatingMainView: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundColor(ObsidianTheme.emerald)
+        case .listening:
+            VoiceLevelDot(level: viewModel.voiceLevel)
         case .error:
             Image(systemName: "exclamationmark.circle.fill")
                 .font(.system(size: 11, weight: .bold))
@@ -456,6 +476,8 @@ struct FloatingMainView: View {
             return msg
         case .error(let msg):
             return msg
+        case .listening(let msg):
+            return msg
         }
     }
 
@@ -465,6 +487,7 @@ struct FloatingMainView: View {
         case .working: return ObsidianTheme.amber
         case .success: return ObsidianTheme.emerald
         case .error: return ObsidianTheme.coral
+        case .listening: return VoiceTheme.rose
         }
     }
 
@@ -629,6 +652,13 @@ struct FloatingMainView: View {
             WindowDragGrip()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
+            microIconButton(
+                viewModel.isVoiceActive && viewModel.voiceIntoPanel ? "mic.fill" : "mic",
+                active: viewModel.isVoiceActive && viewModel.voiceIntoPanel,
+                tip: "语音输入：说中文，自动填进输入框并翻译（再点一次结束）"
+            ) {
+                viewModel.toggleVoice(intoPanel: true)
+            }
             microIconButton("doc.on.clipboard", active: false, tip: "粘贴剪贴板并立即互译") {
                 viewModel.pasteFromClipboardAndTranslate()
             }
@@ -974,7 +1004,7 @@ struct FloatingMainView: View {
                     Text("PromptEN")
                         .font(.system(size: 12.5, weight: .bold, design: .rounded))
                         .foregroundColor(.white.opacity(0.92))
-                    Text("v1.0.0")
+                    Text("v\(PromptENVersion.current)")
                         .font(.system(size: 10, weight: .medium, design: .monospaced))
                         .foregroundColor(.white.opacity(0.35))
                     Spacer()
@@ -1089,6 +1119,8 @@ struct FloatingMainView: View {
 
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
 
+                VoiceAndReplaceSettingsSection(settings: settings)
+                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
                 VStack(alignment: .leading, spacing: 7) {
                     HStack {
                         Text("展开小框快捷键")
@@ -1110,7 +1142,7 @@ struct FloatingMainView: View {
                             viewModel.notifySizeChange()
                         }
 
-                    Toggle("启用 ⌘⇧R 无弹窗静默秒译剪贴板", isOn: $settings.enableQuickClipboardHotkey)
+                    Toggle("启用 ⌘⇧R 秒译（翻译剪贴板并替换原文）", isOn: $settings.enableQuickClipboardHotkey)
                         .font(.system(size: 11.5))
 
                     Toggle("⚡ 停笔 0.7s 静默预推理（按回车秒出结果）", isOn: $settings.enableTypingPreFlight)

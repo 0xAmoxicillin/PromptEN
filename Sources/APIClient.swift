@@ -167,7 +167,7 @@ final class APIClient {
         let useHedge = settings.enableHedgedRacing && (provider == .magpieAuto || provider == .openAICompatible)
 
         // 1. 0ms LRU Instant Memory Cache
-        let cacheKey = "\(provider.rawValue)|\(model)|\(pair.cacheSignature)|\(mode.rawValue)|\(agent.rawValue)|\(sourceText)"
+        let cacheKey = "\(provider.rawValue)|\(model)|\(pair.cacheSignature)|\(mode.rawValue)|\(agent.rawValue)|\(TranslationContext.spokenInput ? "voice" : "text")|\(sourceText)"
         if !bypassCache, let cached = await cache.get(cacheKey) {
             onChunk(cached)
             return cached

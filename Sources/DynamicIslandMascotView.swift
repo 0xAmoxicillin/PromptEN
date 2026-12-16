@@ -7,6 +7,7 @@ enum IslandGlowMood: Equatable {
     case working
     case success
     case error
+    case listening
 }
 
 struct DynamicIslandContainer<Content: View>: View {
@@ -59,7 +60,7 @@ struct DynamicIslandContainer<Content: View>: View {
                     .strokeBorder(activeRimStyle, lineWidth: mood == .idle ? 1.2 : 1.65)
                     .allowsHitTesting(false)
             }
-            .shadow(color: shadowColor, radius: mood == .working ? 11 : 8, x: 0, y: 4)
+            .shadow(color: shadowColor, radius: (mood == .working || mood == .listening) ? 11 : 8, x: 0, y: 4)
         }
         .animation(.easeInOut(duration: 0.22), value: skin)
         .padding(.horizontal, 10)
@@ -67,7 +68,7 @@ struct DynamicIslandContainer<Content: View>: View {
         .padding(.top, showMascot ? 2 : 8)
         // ONLY run animation loop while actively translating! 0.0% CPU when idle!
         .task(id: mood) {
-            guard mood == .working else { return }
+            guard mood == .working || mood == .listening else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 60_000_000) // ~16fps smooth aurora, ultra-light CPU
                 guard !Task.isCancelled else { break }
@@ -84,6 +85,8 @@ struct DynamicIslandContainer<Content: View>: View {
             return Color(red: 0.16, green: 0.85, blue: 0.58).opacity(0.40)
         case .error:
             return Color(red: 0.95, green: 0.35, blue: 0.38).opacity(0.40)
+        case .listening:
+            return VoiceTheme.rose.opacity(0.48)
         case .idle:
             return Color.black.opacity(0.50)
         }
@@ -119,6 +122,14 @@ struct DynamicIslandContainer<Content: View>: View {
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
+                )
+            )
+        case .listening:
+            return AnyShapeStyle(
+                AngularGradient(
+                    gradient: Gradient(colors: VoiceTheme.rimColors),
+                    center: .center,
+                    angle: .degrees(workingAngle)
                 )
             )
         case .idle:

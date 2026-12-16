@@ -6,10 +6,16 @@ final class HotkeyManager {
 
     private var toggleHotKeyRef: EventHotKeyRef?
     private var quickClipboardHotKeyRef: EventHotKeyRef?
+    private var voiceHotKeyRef: EventHotKeyRef?
     private var eventHandlerRef: EventHandlerRef?
 
     var onTogglePanel: (() -> Void)?
     var onQuickTranslateClipboard: (() -> Void)?
+    /// The voice key reports both edges: a short tap = hands-free, holding it = push-to-talk.
+    var onVoicePressed: (() -> Void)?
+    var onVoiceReleased: (() -> Void)?
+    /// False when the chosen voice combo is already taken by another app.
+    private(set) var voiceHotkeyRegistered = false
 
     private init() {
         installHandlerIfNeeded()
@@ -18,10 +24,10 @@ final class HotkeyManager {
     private func installHandlerIfNeeded() {
         guard eventHandlerRef == nil else { return }
 
-        var eventType = EventTypeSpec(
-            eventClass: OSType(kEventClassKeyboard),
-            eventKind: UInt32(kEventHotKeyPressed)
-        )
+        var eventTypes = [
+            EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)),
+            EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased))
+        ]
 
         let callback: EventHandlerUPP = { _, event, _ -> OSStatus in
             guard let event = event else { return noErr }
@@ -35,15 +41,18 @@ final class HotkeyManager {
                 nil,
                 &hotKeyID
             )
-            if status == noErr {
-                if hotKeyID.id == 1 {
-                    DispatchQueue.main.async {
-                        HotkeyManager.shared.onTogglePanel?()
-                    }
-                } else if hotKeyID.id == 2 {
-                    DispatchQueue.main.async {
-                        HotkeyManager.shared.onQuickTranslateClipboard?()
-                    }
+            guard status == noErr else { return noErr }
+            let pressed = GetEventKind(event) == UInt32(kEventHotKeyPressed)
+            let id = hotKeyID.id
+            DebugLog.log("hotkey event id=\(id) pressed=\(pressed)")
+            DispatchQueue.main.async {
+                let manager = HotkeyManager.shared
+                switch (id, pressed) {
+                case (1, true): manager.onTogglePanel?()
+                case (2, true): manager.onQuickTranslateClipboard?()
+                case (3, true): manager.onVoicePressed?()
+                case (3, false): manager.onVoiceReleased?()
+                default: break
                 }
             }
             return noErr
@@ -52,42 +61,49 @@ final class HotkeyManager {
         InstallEventHandler(
             GetApplicationEventTarget(),
             callback,
-            1,
-            &eventType,
+            2,
+            &eventTypes,
             nil,
             &eventHandlerRef
         )
     }
 
-    func register(preset: HotkeyPreset, enableQuickClipboardHotkey: Bool) {
+    func register(
+        preset: HotkeyPreset,
+        enableQuickClipboardHotkey: Bool,
+        voice: VoiceHotkeyPreset = AppSettings.shared.voiceHotkey
+    ) {
         unregisterAll()
 
         if let combo = preset.carbonKeyAndModifiers {
-            let hotKeyID = EventHotKeyID(signature: OSType(0x5052454E), id: 1) // 'PREN' #1
-            var ref: EventHotKeyRef?
-            if RegisterEventHotKey(combo.keyCode, combo.modifiers, hotKeyID, GetApplicationEventTarget(), 0, &ref) == noErr {
-                toggleHotKeyRef = ref
-            }
+            toggleHotKeyRef = registerCombo(combo, id: 1)
         }
-
         if enableQuickClipboardHotkey {
-            // Cmd + Shift + R: Zero-popup silent clipboard translation
-            let quickID = EventHotKeyID(signature: OSType(0x5052454E), id: 2) // 'PREN' #2
-            var qRef: EventHotKeyRef?
-            if RegisterEventHotKey(UInt32(kVK_ANSI_R), UInt32(cmdKey | shiftKey), quickID, GetApplicationEventTarget(), 0, &qRef) == noErr {
-                quickClipboardHotKeyRef = qRef
-            }
+            // Cmd + Shift + R: 秒译 — translate the clipboard and replace the original in place
+            quickClipboardHotKeyRef = registerCombo((UInt32(kVK_ANSI_R), UInt32(cmdKey | shiftKey)), id: 2)
+        }
+        if let combo = voice.carbonKeyAndModifiers {
+            voiceHotKeyRef = registerCombo(combo, id: 3)
+            voiceHotkeyRegistered = voiceHotKeyRef != nil
+        } else {
+            voiceHotkeyRegistered = false
         }
     }
 
+    private func registerCombo(_ combo: (keyCode: UInt32, modifiers: UInt32), id: UInt32) -> EventHotKeyRef? {
+        let hotKeyID = EventHotKeyID(signature: OSType(0x5052454E), id: id) // 'PREN'
+        var ref: EventHotKeyRef?
+        let status = RegisterEventHotKey(combo.keyCode, combo.modifiers, hotKeyID, GetApplicationEventTarget(), 0, &ref)
+        DebugLog.log("hotkey id=\(id) key=\(combo.keyCode) mods=\(combo.modifiers) status=\(status)")
+        return status == noErr ? ref : nil
+    }
+
     func unregisterAll() {
-        if let ref = toggleHotKeyRef {
-            UnregisterEventHotKey(ref)
-            toggleHotKeyRef = nil
+        for ref in [toggleHotKeyRef, quickClipboardHotKeyRef, voiceHotKeyRef] {
+            if let ref { UnregisterEventHotKey(ref) }
         }
-        if let qRef = quickClipboardHotKeyRef {
-            UnregisterEventHotKey(qRef)
-            quickClipboardHotKeyRef = nil
-        }
+        toggleHotKeyRef = nil
+        quickClipboardHotKeyRef = nil
+        voiceHotKeyRef = nil
     }
 }

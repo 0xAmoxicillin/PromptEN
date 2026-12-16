@@ -10,8 +10,12 @@ final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
 }
 
 final class FloatingTranslatorPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { true }
+    /// Only the expanded window takes keyboard focus. The capsule never does: a click on 秒译 / 🎙
+    /// must leave the user's terminal or editor as the key window, or the ⌘V that replaces the
+    /// original (or types the dictated text) would land in the capsule.
+    var acceptsKeyFocus = true
+    override var canBecomeKey: Bool { acceptsKeyFocus }
+    override var canBecomeMain: Bool { acceptsKeyFocus }
 
     /// Where a press that may turn into a window drag started (screen point, window origin), and
     /// how far the pointer has to travel before that press moves the panel.
@@ -142,13 +146,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         viewModel.onLayoutSizeChanged = { [weak self] targetSize in
             self?.syncActivationStyleForMode()
+            self?.syncKeyFocusForMode()
             self?.applyPanelSizeAtomically(to: targetSize)
+        }
+
+        viewModel.onVoiceSessionEnded = { [weak self] in
+            self?.voiceSessionEnded()
         }
 
         observeFrontmostExternalApp()
         setupFloatingPanel()
         setupStatusBarItem()
         setupGlobalHotkey()
+        ensureAccessibilityForInputFeatures()
 
         syncActivationStyleForMode()
         panel.orderFrontRegardless()
@@ -198,12 +208,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.styleMask.insert(.nonactivatingPanel)
     }
 
+    private func syncKeyFocusForMode() {
+        guard let panel = panel else { return }
+        let expanded = viewModel.surfaceMode == .compactWindow
+        panel.acceptsKeyFocus = expanded
+        if !expanded && panel.isKeyWindow { returnFocusToPreviousApp() }
+    }
+
     // MARK: - Track Previous Active Application
 
     private func observeFrontmostExternalApp() {
         if let current = NSWorkspace.shared.frontmostApplication,
            current.processIdentifier != ProcessInfo.processInfo.processIdentifier {
             lastExternalApp = current
+            FrontmostAppTracker.shared.noteActivated(current)
         }
 
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -215,6 +233,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if app.processIdentifier != ProcessInfo.processInfo.processIdentifier {
                 Task { @MainActor in
                     self?.lastExternalApp = app
+                    FrontmostAppTracker.shared.noteActivated(app)
                 }
             }
         }
@@ -226,6 +245,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let size = viewModel.desiredPanelSize
         let initialRect = NSRect(origin: .zero, size: size)
         panel = FloatingTranslatorPanel(contentRect: initialRect)
+        panel.acceptsKeyFocus = viewModel.surfaceMode == .compactWindow
         panel.delegate = self
 
         let rootView = FloatingMainView(
@@ -335,6 +355,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             lastExternalApp = front
         }
         syncActivationStyleForMode()
+        panel.acceptsKeyFocus = viewModel.surfaceMode == .compactWindow
         applyPanelSizeAtomically(to: viewModel.desiredPanelSize)
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
@@ -389,7 +410,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contextMenu = NSMenu()
         contextMenu.addItem(withTitle: "展开输入互译小框 (\(settings.hotkeyPreset.shortBadge))", action: #selector(openExpandedFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "显示为迷你灵动岛胶囊", action: #selector(showMiniCapsuleFromMenu), keyEquivalent: "")
-        contextMenu.addItem(withTitle: "无弹窗秒译剪贴板 (⌘⇧R)", action: #selector(silentTranslateFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "秒译剪贴板 · 替换原文 (⌘⇧R)", action: #selector(silentTranslateFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "语音输入：说中文直接输入译文 (\(settings.voiceHotkey.shortBadge))", action: #selector(voiceFromMenu), keyEquivalent: "")
         contextMenu.addItem(NSMenuItem.separator())
         contextMenu.addItem(withTitle: "接口与快捷键设置...", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
         contextMenu.addItem(withTitle: "彻底隐藏窗口 (⌘W)", action: #selector(hideCompletelyFromMenu), keyEquivalent: "")
@@ -461,6 +483,90 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.terminate(nil)
     }
 
+    // MARK: - Voice Input
+
+    private var panelHiddenBeforeVoice = false
+
+    @objc private func voiceFromMenu() {
+        showCapsuleIfHiddenForVoice()
+        viewModel.toggleVoice(intoPanel: false)
+    }
+
+    private func showCapsuleIfHiddenForVoice() {
+        guard !viewModel.voice.isActive, !panel.isVisible else { return }
+        panelHiddenBeforeVoice = true
+        viewModel.surfaceMode = .miniCapsule
+        syncActivationStyleForMode()
+        applyPanelSizeAtomically(to: viewModel.desiredPanelSize)
+        panel.orderFrontRegardless()
+    }
+
+    private func handleVoiceHotkey(pressed: Bool) {
+        guard pressed else {
+            viewModel.voiceHotkeyReleased()
+            return
+        }
+        let intoPanel = voiceGoesIntoPanel
+        showCapsuleIfHiddenForVoice()
+        viewModel.voiceHotkeyPressed(intoPanel: intoPanel)
+    }
+
+    /// Voice started while the user types in the expanded window fills that window instead.
+    private var voiceGoesIntoPanel: Bool {
+        panel.isVisible && panel.isKeyWindow
+            && viewModel.surfaceMode == .compactWindow && viewModel.activeTab == .translator
+    }
+
+    private func configureVoiceTrigger() {
+        let trigger = RightOptionTrigger.shared
+        trigger.onPress = { [weak self] in self?.handleVoiceHotkey(pressed: true) }
+        trigger.onRelease = { [weak self] in self?.handleVoiceHotkey(pressed: false) }
+        trigger.onSpoiled = { [weak self] in self?.viewModel.cancelVoiceFromSpoiledPress() }
+        trigger.onTap = { [weak self] in
+            guard let self else { return }
+            let intoPanel = self.voiceGoesIntoPanel
+            self.showCapsuleIfHiddenForVoice()
+            self.viewModel.toggleVoice(intoPanel: intoPanel)
+        }
+        trigger.setEnabled(settings.voiceHotkey == .rightOption)
+    }
+
+    /// A capsule shown only for a voice session goes away again once the text is delivered.
+    private func voiceSessionEnded() {
+        guard panelHiddenBeforeVoice else { return }
+        panelHiddenBeforeVoice = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { [weak self] in
+            guard let self, self.viewModel.surfaceMode == .miniCapsule,
+                  !self.viewModel.isTranslating, !self.viewModel.voice.isActive else { return }
+            self.panel.orderOut(nil)
+        }
+    }
+
+    // MARK: - Accessibility (typing into other apps, the right ⌥ voice key)
+
+    private var trustPollTimer: Timer?
+
+    /// Replace-in-place, voice typing and the right ⌥ key all need Accessibility. Ask once (the
+    /// first launch only); then notice the grant without a restart: global key monitors installed
+    /// before the grant never receive events, so the voice key is set up again once it lands.
+    private func ensureAccessibilityForInputFeatures() {
+        guard !TextInjector.isTrusted else { return }
+        let askedKey = "askedAccessibilityV1"
+        if !UserDefaults.standard.bool(forKey: askedKey) {
+            UserDefaults.standard.set(true, forKey: askedKey)
+            TextInjector.requestTrust()
+        }
+        trustPollTimer?.invalidate()
+        trustPollTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] timer in
+            MainActor.assumeIsolated {
+                guard TextInjector.isTrusted else { return }
+                timer.invalidate()
+                self?.trustPollTimer = nil
+                self?.configureVoiceTrigger()
+            }
+        }
+    }
+
     // MARK: - Global Hotkeys
 
     private func setupGlobalHotkey() {
@@ -481,17 +587,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
         }
 
+        HotkeyManager.shared.onVoicePressed = { [weak self] in
+            Task { @MainActor in
+                self?.handleVoiceHotkey(pressed: true)
+            }
+        }
+        HotkeyManager.shared.onVoiceReleased = { [weak self] in
+            Task { @MainActor in
+                self?.handleVoiceHotkey(pressed: false)
+            }
+        }
         HotkeyManager.shared.register(
             preset: settings.hotkeyPreset,
             enableQuickClipboardHotkey: settings.enableQuickClipboardHotkey
         )
 
+        configureVoiceTrigger()
         settings.onHotkeyChanged = { [weak self] in
             guard let self = self else { return }
             HotkeyManager.shared.register(
                 preset: self.settings.hotkeyPreset,
                 enableQuickClipboardHotkey: self.settings.enableQuickClipboardHotkey
             )
+            self.configureVoiceTrigger()
         }
     }
 }

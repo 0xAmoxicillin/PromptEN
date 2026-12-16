@@ -11,6 +11,23 @@ enum CapsuleFlashState: Equatable {
     case working(String)
     case success(String)
     case error(String)
+    /// Voice input is listening; the payload is the live transcript tail.
+    case listening(String)
+}
+
+/// Where a finished translation goes besides the panel.
+enum TranslationDelivery {
+    /// 1.0 behaviour: show it, copy it when configured.
+    case standard
+    /// 秒译 from the capsule / ⌘⇧R: replace the original in the app it was copied from.
+    case replaceInPlace(original: String, app: NSRunningApplication?, copiedInside: Bool)
+    /// Voice input: type it into the app that was in front when recording started.
+    case insert(app: NSRunningApplication?)
+
+    var isStandard: Bool {
+        if case .standard = self { return true }
+        return false
+    }
 }
 
 /// Mirrors the partial output of a speculative typing pre-flight into the UI, so pressing Enter while
@@ -75,6 +92,10 @@ final class TranslatorViewModel: ObservableObject {
     @Published var isTestingConnection: Bool = false
     @Published var testResultMessage: String = ""
     @Published var testResultSuccess: Bool = false
+    /// Voice input (语音输入) state, shown by the capsule and the panel.
+    @Published private(set) var isVoiceActive = false
+    @Published private(set) var voiceIntoPanel = false
+    @Published var voiceLevel: Float = 0
 
     enum ActiveTab {
         case translator
@@ -100,6 +121,11 @@ final class TranslatorViewModel: ObservableObject {
     var onRequestHideCompletely: (() -> Void)?
     var onRequestExpandAndFocus: (() -> Void)?
     var onLayoutSizeChanged: ((NSSize) -> Void)?
+    var onVoiceSessionEnded: (() -> Void)?
+
+    let voice = VoiceInputEngine()
+    private var voiceTargetApp: NSRunningApplication?
+    private var voicePressStartedAt: Date?
 
     init() {
         loadHistory()
@@ -141,7 +167,7 @@ final class TranslatorViewModel: ObservableObject {
 
         switch surfaceMode {
         case .miniCapsule:
-            return NSSize(width: 218 + horizGlowPad, height: 38 + topRunway + bottomGlowPad)
+            return NSSize(width: CapsuleMetrics.width + horizGlowPad, height: 38 + topRunway + bottomGlowPad)
         case .compactWindow:
             let customExtra: CGFloat = (activeTab == .translator && hasCustomLanguageSelected) ? 30 : 0
             let cardWidth: CGFloat = 392
@@ -229,8 +255,24 @@ final class TranslatorViewModel: ObservableObject {
             return
         }
 
-        sourceText = clip
-        translateInternal(text: clip, forcedPair: nil, keepInCapsule: surfaceMode == .miniCapsule)
+        let keepInCapsule = surfaceMode == .miniCapsule
+        var text = clip
+        var delivery: TranslationDelivery = .standard
+        // From the capsule (or ⌘⇧R): translate, then replace the original where it was copied.
+        if keepInCapsule && clip != lastOwnClipboardString {
+            let app = FrontmostAppTracker.shared.currentApp
+            let copiedInside = FrontmostAppTracker.shared.clipboardWasCopied(inside: app)
+            let bundleID = app?.bundleIdentifier
+            if copiedInside && (ReplaceLogic.isTerminal(bundleID: bundleID) || ReplaceLogic.isCodeEditor(bundleID: bundleID)) {
+                let cleaned = ReplaceLogic.cleanTerminalSelection(clip)
+                if !cleaned.isEmpty { text = cleaned }
+            }
+            delivery = .replaceInPlace(original: clip, app: app, copiedInside: copiedInside)
+            DebugLog.log("quick app=\(bundleID ?? "-") copiedInside=\(copiedInside) chars=\(clip.count)")
+        }
+
+        sourceText = text
+        translateInternal(text: text, forcedPair: nil, keepInCapsule: keepInCapsule, delivery: delivery)
     }
 
     // MARK: - Standard Translate
@@ -246,7 +288,13 @@ final class TranslatorViewModel: ObservableObject {
         translateInternal(text: trimmed, forcedPair: forcedPair, keepInCapsule: false)
     }
 
-    private func translateInternal(text: String, forcedPair: ResolvedLanguagePair?, keepInCapsule: Bool) {
+    private func translateInternal(
+        text: String,
+        forcedPair: ResolvedLanguagePair?,
+        keepInCapsule: Bool,
+        delivery: TranslationDelivery = .standard,
+        spoken: Bool = false
+    ) {
         let settings = AppSettings.shared
         guard settings.isConfigured else {
             surfaceMode = .compactWindow
@@ -287,7 +335,7 @@ final class TranslatorViewModel: ObservableObject {
             activePreFlight = nil
         }
 
-        let streamCall: () async throws -> String = {
+        let rawStreamCall: () async throws -> String = {
             try await APIClient.shared.streamTranslate(
                 sourceText: text,
                 pair: pair,
@@ -307,6 +355,12 @@ final class TranslatorViewModel: ObservableObject {
                     self.capsuleState = .working("输出中...")
                     self.translatedText = partial
                 }
+            }
+        }
+
+        let streamCall: () async throws -> String = {
+            try await TranslationContext.$spokenInput.withValue(spoken) {
+                try await rawStreamCall()
             }
         }
 
@@ -352,6 +406,11 @@ final class TranslatorViewModel: ObservableObject {
                     self.history.removeLast(self.history.count - 15)
                 }
                 self.saveHistory()
+
+                if !delivery.isStandard {
+                    self.deliver(finalResult, pair: pair, via: delivery)
+                    return
+                }
 
                 if settings.autoCopyResult || keepInCapsule {
                     self.copyToClipboard(finalResult)
@@ -498,6 +557,7 @@ final class TranslatorViewModel: ObservableObject {
         pb.clearContents()
         pb.setString(trimmed, forType: .string)
         lastOwnClipboardString = trimmed
+        FrontmostAppTracker.shared.noteOwnWrite()
         flashCopiedToast()
     }
 
@@ -512,6 +572,209 @@ final class TranslatorViewModel: ObservableObject {
         } else {
             onRequestHideCompletely?()
         }
+        // The original was typed in PromptEN, so nothing needs deleting: paste straight back.
+        if AppSettings.shared.autoPasteOnReturn {
+            let target = FrontmostAppTracker.shared.currentApp
+            let noun = lastResolvedPair.targetNoun
+            Task { @MainActor in
+                if await TextInjector.deliver(trimmed, to: target, restoreClipboard: false) {
+                    self.flashCapsule(.success("✓ 已粘贴\(noun)"), duration: 2.2)
+                } else {
+                    TextInjector.requestTrustOnce()
+                }
+            }
+        }
+    }
+
+    // MARK: - Delivery (替换原文 / 语音直输)
+
+    private func deliver(_ result: String, pair: ResolvedLanguagePair, via delivery: TranslationDelivery) {
+        let settings = AppSettings.shared
+        let noun = pair.targetNoun
+        switch delivery {
+        case .standard:
+            return
+        case .replaceInPlace(let original, let app, let copiedInside):
+            // The translation stays on the clipboard either way (the 1.0 behaviour).
+            copyToClipboard(result)
+            // Never delete anything when the copied text already is in the target language: it is
+            // not the original being translated (e.g. an English reply copied from the terminal).
+            let alreadyTarget = LanguageDetector.detectLanguage(of: original) == pair.target
+            let wantsReplace = settings.replaceOriginalOnQuickTranslate && !pair.isToChinese && !alreadyTarget
+            let plan: ReplacePlan = wantsReplace
+                ? TextInjector.planReplace(original: original, app: app, copiedInside: copiedInside)
+                : .copyOnly
+            DebugLog.log("deliver pair=\(pair.badge) alreadyTarget=\(alreadyTarget) plan=\(plan) trusted=\(TextInjector.isTrusted)")
+
+            switch plan {
+            case .copyOnly:
+                if wantsReplace { TextInjector.requestTrustOnce() }
+                statusMessage = "✓ 已复制\(noun)"
+                flashCapsule(.success("✓ 已复制\(noun)"), duration: 2.8)
+            case .deleteThenPaste(let count):
+                runDelivery(result, to: app, deleteCount: count, restoreClipboard: false, done: "✓ 已替换为\(noun)", fallback: "✓ 已复制\(noun)")
+            case .pasteOverSelection:
+                runDelivery(result, to: app, deleteCount: 0, restoreClipboard: false, done: "✓ 已替换为\(noun)", fallback: "✓ 已复制\(noun)")
+            case .pasteAtCaret:
+                runDelivery(result, to: app, deleteCount: 0, restoreClipboard: false, done: "✓ 已粘贴\(noun)", fallback: "✓ 已复制\(noun)")
+            }
+        case .insert(let app):
+            runDelivery(result, to: app, deleteCount: 0, restoreClipboard: true, done: "✓ 已输入\(noun)", fallback: "已复制 · ⌘V 粘贴")
+        }
+    }
+
+    /// Types `text` into `app`. Without Accessibility permission it leaves the text on the clipboard.
+    private func runDelivery(_ text: String, to app: NSRunningApplication?, deleteCount: Int, restoreClipboard: Bool, done: String, fallback: String) {
+        capsuleState = .working(deleteCount > 0 ? "替换中..." : "输入中...")
+        Task { @MainActor in
+            let ok = await TextInjector.deliver(text, to: app, deleteCount: deleteCount, restoreClipboard: restoreClipboard)
+            DebugLog.log("runDelivery ok=\(ok) app=\(app?.bundleIdentifier ?? "-") delete=\(deleteCount) restore=\(restoreClipboard)")
+            if ok {
+                self.statusMessage = done
+                self.flashCapsule(.success(done), duration: 2.6)
+            } else {
+                self.copyToClipboard(text)
+                TextInjector.requestTrustOnce()
+                self.statusMessage = TextInjector.isTrusted ? fallback : "\(fallback)（授权「辅助功能」后可自动输入）"
+                self.flashCapsule(.success(fallback), duration: 3.0)
+            }
+        }
+    }
+
+    // MARK: - Voice input (语音输入)
+
+    /// Capsule label tap: finishes a running voice session, otherwise it is 秒译.
+    func capsulePrimaryTapped() {
+        if voice.isActive {
+            finishVoice()
+        } else {
+            silentTranslateClipboard()
+        }
+    }
+
+    /// Mic key / menu: tap to start (stops by itself after a pause), tap again to finish now.
+    func toggleVoice(intoPanel: Bool) {
+        if voice.isActive {
+            finishVoice()
+        } else {
+            startVoice(intoPanel: intoPanel, handsFree: true)
+        }
+    }
+
+    func voiceHotkeyPressed(intoPanel: Bool) {
+        if voice.isActive {
+            voicePressStartedAt = nil
+            finishVoice()
+            return
+        }
+        voicePressStartedAt = Date()
+        startVoice(intoPanel: intoPanel, handsFree: false)
+    }
+
+    /// Held >= 0.45 s: push-to-talk, so the release finishes. A short tap switches to hands-free.
+    func voiceHotkeyReleased() {
+        guard let pressedAt = voicePressStartedAt else { return }
+        voicePressStartedAt = nil
+        guard voice.isActive else { return }
+        if Date().timeIntervalSince(pressedAt) >= 0.45 {
+            finishVoice()
+        } else {
+            voice.setAutoStopOnSilence(true)
+        }
+    }
+
+    /// Right ⌥ turned out to be part of a shortcut: drop the session that press started, silently.
+    func cancelVoiceFromSpoiledPress() {
+        guard voicePressStartedAt != nil, voice.isActive else { return }
+        voice.cancel()
+        endVoiceSession()
+    }
+
+    func finishVoice() {
+        guard voice.isActive else { return }
+        capsuleState = .working("识别中...")
+        voice.stop()
+    }
+
+    func cancelVoice() {
+        guard voice.isActive else { return }
+        voice.cancel()
+        endVoiceSession()
+        flashCapsule(.error("已取消语音"), duration: 1.4)
+    }
+
+    private func startVoice(intoPanel: Bool, handsFree: Bool) {
+        let settings = AppSettings.shared
+        DebugLog.log("startVoice intoPanel=\(intoPanel) handsFree=\(handsFree) configured=\(settings.isConfigured)")
+        if !intoPanel && settings.voiceTranslateBeforeInsert && !settings.isConfigured {
+            surfaceMode = .compactWindow
+            activeTab = .settings
+            statusMessage = "请先配置 API Key"
+            isStatusError = true
+            onRequestExpandAndFocus?()
+            return
+        }
+        capsuleResetTask?.cancel()
+        voiceIntoPanel = intoPanel
+        voiceTargetApp = intoPanel ? nil : FrontmostAppTracker.shared.currentApp
+        isVoiceActive = true
+        capsuleState = .listening("正在听…")
+        if intoPanel {
+            statusMessage = "🎙 正在听…说完再点一次麦克风"
+            isStatusError = false
+        }
+        voice.onPartial = { [weak self] text in
+            guard let self else { return }
+            self.capsuleState = .listening(TranslatorViewModel.transcriptTail(text))
+            if self.voiceIntoPanel { self.sourceText = text }
+        }
+        voice.onLevel = { [weak self] level in
+            self?.voiceLevel = level
+        }
+        voice.start(locale: settings.voiceLocale, autoStopOnSilence: handsFree) { [weak self] result in
+            self?.voiceFinished(result)
+        }
+    }
+
+    private func voiceFinished(_ result: Result<String, VoiceInputError>) {
+        let intoPanel = voiceIntoPanel
+        let app = voiceTargetApp
+        endVoiceSession()
+        switch result {
+        case .failure(let error):
+            if intoPanel {
+                statusMessage = error.detail
+                isStatusError = true
+                notifySizeChange()
+            }
+            flashCapsule(.error(error.short), duration: 2.8)
+            if let url = error.settingsURL { NSWorkspace.shared.open(url) }
+        case .success(let text):
+            if intoPanel {
+                sourceText = text
+                translateInternal(text: text, forcedPair: nil, keepInCapsule: false, spoken: true)
+            } else if AppSettings.shared.voiceTranslateBeforeInsert {
+                sourceText = text
+                translateInternal(text: text, forcedPair: nil, keepInCapsule: true, delivery: .insert(app: app), spoken: true)
+            } else {
+                runDelivery(text, to: app, deleteCount: 0, restoreClipboard: true, done: "✓ 已输入原话", fallback: "已复制 · ⌘V 粘贴")
+            }
+        }
+    }
+
+    private func endVoiceSession() {
+        isVoiceActive = false
+        voiceIntoPanel = false
+        voiceTargetApp = nil
+        voicePressStartedAt = nil
+        voiceLevel = 0
+        if case .listening = capsuleState { capsuleState = .idle }
+        onVoiceSessionEnded?()
+    }
+
+    private static func transcriptTail(_ text: String, limit: Int = 11) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.count <= limit ? trimmed : "…" + String(trimmed.suffix(limit))
     }
 
     func clearAll() {

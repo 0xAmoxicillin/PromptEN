@@ -402,6 +402,36 @@ enum HotkeyPreset: String, CaseIterable, Identifiable {
     }
 }
 
+enum VoiceHotkeyPreset: String, CaseIterable, Identifiable {
+    case rightOption = "right_option"
+    case optSpace = "opt_space"
+    case cmdShiftSpace = "cmd_shift_space"
+    case ctrlOptV = "ctrl_opt_v"
+    case disabled = "disabled"
+
+    var id: String { rawValue }
+
+    var shortBadge: String {
+        switch self {
+        case .rightOption: return "右 ⌥"
+        case .optSpace: return "⌥ Space"
+        case .cmdShiftSpace: return "⌘⇧ Space"
+        case .ctrlOptV: return "⌃⌥V"
+        case .disabled: return "关闭"
+        }
+    }
+
+    var carbonKeyAndModifiers: (keyCode: UInt32, modifiers: UInt32)? {
+        switch self {
+        case .rightOption: return nil  // a lone modifier: RightOptionTrigger watches it
+        case .optSpace: return (UInt32(kVK_Space), UInt32(optionKey))
+        case .cmdShiftSpace: return (UInt32(kVK_Space), UInt32(cmdKey | shiftKey))
+        case .ctrlOptV: return (UInt32(kVK_ANSI_V), UInt32(controlKey | optionKey))
+        case .disabled: return nil
+        }
+    }
+}
+
 struct TranslationHistoryItem: Identifiable, Codable, Equatable {
     let id: UUID
     let sourceText: String
@@ -574,6 +604,26 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(autoGrabClipboardOnHotkey, forKey: "autoGrabClipboardOnHotkey") }
     }
 
+    // Voice input (语音输入) & replace-in-place (替换原文)
+    @Published var voiceHotkey: VoiceHotkeyPreset {
+        didSet {
+            defaults.set(voiceHotkey.rawValue, forKey: "voiceHotkey")
+            onHotkeyChanged?()
+        }
+    }
+    @Published var voiceLocale: VoiceLocaleOption {
+        didSet { defaults.set(voiceLocale.rawValue, forKey: "voiceLocale") }
+    }
+    @Published var voiceTranslateBeforeInsert: Bool {
+        didSet { defaults.set(voiceTranslateBeforeInsert, forKey: "voiceTranslateBeforeInsert") }
+    }
+    @Published var replaceOriginalOnQuickTranslate: Bool {
+        didSet { defaults.set(replaceOriginalOnQuickTranslate, forKey: "replaceOriginalOnQuickTranslate") }
+    }
+    @Published var autoPasteOnReturn: Bool {
+        didSet { defaults.set(autoPasteOnReturn, forKey: "autoPasteOnReturn") }
+    }
+
     // Magpie Auto-Follow settings
     @Published var magpieModel: String {
         didSet { defaults.set(magpieModel, forKey: "magpieModel") }
@@ -644,6 +694,11 @@ final class AppSettings: ObservableObject {
         self.autoTranslateOnPaste = defaults.object(forKey: "autoTranslateOnPaste") as? Bool ?? true
         self.autoCopyResult = defaults.object(forKey: "autoCopyResult") as? Bool ?? true
         self.autoGrabClipboardOnHotkey = defaults.object(forKey: "autoGrabClipboardOnHotkey") as? Bool ?? false
+        self.voiceHotkey = VoiceHotkeyPreset(rawValue: defaults.string(forKey: "voiceHotkey") ?? "") ?? .rightOption
+        self.voiceLocale = VoiceLocaleOption(rawValue: defaults.string(forKey: "voiceLocale") ?? "") ?? .mandarin
+        self.voiceTranslateBeforeInsert = defaults.object(forKey: "voiceTranslateBeforeInsert") as? Bool ?? true
+        self.replaceOriginalOnQuickTranslate = defaults.object(forKey: "replaceOriginalOnQuickTranslate") as? Bool ?? true
+        self.autoPasteOnReturn = defaults.object(forKey: "autoPasteOnReturn") as? Bool ?? true
 
         self.magpieModel = defaults.string(forKey: "magpieModel") ?? MagpieDiscovery.defaultModel
         self.magpieCustomPortOrURL = defaults.string(forKey: "magpieCustomPortOrURL") ?? ""
@@ -843,7 +898,10 @@ enum PromptBuilder {
         agent: TargetAgent,
         hasShieldTokens: Bool
     ) -> String {
-        let tokenRule = hasShieldTokens ? "\n- Keep [[CODE_BLOCK_n]] placeholders untouched in their exact position." : ""
+        let spokenRule = TranslationContext.spokenInput
+            ? "\n- <source_text> is a speech-to-text transcript: silently drop filler words (嗯, 呃, 啊, 那个, 就是说, 然后呢, 对吧), false starts and repetitions, and fix obviously mis-recognised technical terms; keep every real requirement."
+            : ""
+        let tokenRule = (hasShieldTokens ? "\n- Keep [[CODE_BLOCK_n]] placeholders untouched in their exact position." : "") + spokenRule
         let targetLangName = pair.target.englishPromptName(customName: pair.customLanguageName)
 
         if pair.target == .enUS {

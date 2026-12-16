@@ -1,0 +1,102 @@
+import AppKit
+import Carbon
+
+/// macOS logic tests: compiled with every source except AppMain.swift (see Tests/run.sh).
+/// Pure functions only, so they never touch the Keychain, the pasteboard or permissions.
+@main
+struct LogicTests {
+    nonisolated(unsafe) static var failures = 0
+    nonisolated(unsafe) static var passed = 0
+
+    static func check(_ condition: Bool, _ name: String, file: StaticString = #file, line: UInt = #line) {
+        if condition {
+            passed += 1
+        } else {
+            failures += 1
+            print("FAIL \(name) (\(file):\(line))")
+        }
+    }
+
+    static func equal<T: Equatable>(_ actual: T, _ expected: T, _ name: String, line: UInt = #line) {
+        check(actual == expected, "\(name): got \(actual), expected \(expected)", line: line)
+    }
+
+    static func main() {
+        languageDetection()
+        replaceLogic()
+        prompts()
+        hotkeys()
+        textCleanup()
+        print("\(passed) passed, \(failures) failed")
+        exit(failures == 0 ? 0 : 1)
+    }
+
+    static func languageDetection() {
+        let cases: [(String, AppLanguage)] = [
+            ("帮我检查一下登录接口为什么返回500错误", .zhHans),
+            ("Check why the login endpoint returns a 500 error.", .enUS),
+            ("こんにちは、元気ですか", .ja),
+            ("안녕하세요 반갑습니다", .ko),
+            ("Привет, как дела?", .ru),
+            ("Tôi muốn sửa lỗi này", .vi),
+            ("用 useEffect 和 fetchData 改一下这个组件", .zhHans),
+            ("The error message says \"登录失败\" when the token expires", .enUS),
+        ]
+        for (text, expected) in cases {
+            equal(LanguageDetector.detectLanguage(of: text), expected, "detect \(text.prefix(12))")
+        }
+        let smart = LanguageDetector.resolvePair(for: "修一下这个 bug", sourceSetting: .auto, targetSetting: .smartAuto, customLanguageName: "")
+        equal(smart.target, .enUS, "smartAuto zh -> en")
+        let flipped = LanguageDetector.resolvePair(for: "Race conditions only show up under load.", sourceSetting: .auto, targetSetting: .enUS, customLanguageName: "")
+        equal(flipped.target, .zhHans, "locked target flips for English input")
+        let locked = LanguageDetector.resolvePair(for: "Race conditions only show up under load.", sourceSetting: .zhHans, targetSetting: .enUS, customLanguageName: "")
+        equal(locked.badge, "简中→英语", "badge")
+    }
+
+    static func replaceLogic() {
+        equal(ReplaceLogic.cleanTerminalSelection("│ > 帮我看看这个函数 │"), "帮我看看这个函数", "clean box + prompt")
+        equal(ReplaceLogic.cleanTerminalSelection("╭────╮\n│ > 先别改代码 │\n│   只看日志 │\n╰────╯"), "先别改代码\n只看日志", "clean multi-line box")
+        equal(ReplaceLogic.cleanTerminalSelection("› 修复失败的测试"), "修复失败的测试", "clean Codex prompt")
+        equal(ReplaceLogic.deleteCount(for: "帮我检查一下登录接口为什么返回500错误"), 20, "delete count")
+        equal(ReplaceLogic.deleteCount(for: "  先别改代码  \n"), 5, "delete count trims")
+        equal(ReplaceLogic.deleteCount(for: "👍🏽 好的"), 4, "delete count graphemes")
+        check(ReplaceLogic.isTerminal(bundleID: "com.apple.Terminal"), "Terminal is a terminal")
+        check(ReplaceLogic.isTerminal(bundleID: "com.googlecode.iterm2"), "iTerm2 is a terminal")
+        check(!ReplaceLogic.isTerminal(bundleID: "com.apple.TextEdit"), "TextEdit is not")
+        check(ReplaceLogic.isCodeEditor(bundleID: "com.todesktop.230313mzl4w4u92"), "Cursor is an editor")
+        let pair = ResolvedLanguagePair(detectedSource: .zhHans, target: .enUS, customLanguageName: "")
+        check(LanguageDetector.detectLanguage(of: "Race conditions only show up under load.") == pair.target, "English copy counts as already-target")
+    }
+
+    static func prompts() {
+        let pair = ResolvedLanguagePair(detectedSource: .zhHans, target: .enUS, customLanguageName: "")
+        let typed = PromptBuilder.buildSystemPrompt(pair: pair, mode: .precise, agent: .claudeCode, hasShieldTokens: false)
+        check(typed.contains("Target reader: Claude Code coding agent."), "agent hint")
+        check(!typed.contains("speech-to-text"), "typed prompt has no speech rule")
+        let spoken = TranslationContext.$spokenInput.withValue(true) {
+            PromptBuilder.buildSystemPrompt(pair: pair, mode: .precise, agent: .universal, hasShieldTokens: true)
+        }
+        check(spoken.contains("speech-to-text transcript"), "spoken prompt drops fillers")
+        check(spoken.contains("[[CODE_BLOCK_n]]"), "shield rule")
+        let toChinese = ResolvedLanguagePair(detectedSource: .enUS, target: .zhHans, customLanguageName: "")
+        check(PromptBuilder.buildSystemPrompt(pair: toChinese, mode: .precise, agent: .universal, hasShieldTokens: false).contains("Simplified Chinese"), "zh prompt")
+        equal(PromptBuilder.buildUserMessage(shieldedText: "你好", pair: pair), "<source_text>你好</source_text>", "user message")
+    }
+
+    static func hotkeys() {
+        check(VoiceHotkeyPreset.rightOption.carbonKeyAndModifiers == nil, "right ⌥ is not a Carbon hotkey")
+        check(VoiceHotkeyPreset.optSpace.carbonKeyAndModifiers?.keyCode == UInt32(kVK_Space), "⌥Space key")
+        check(VoiceHotkeyPreset.optSpace.carbonKeyAndModifiers?.modifiers == UInt32(optionKey), "⌥Space modifiers")
+        equal(VoiceHotkeyPreset(rawValue: "right_option"), .rightOption, "raw value")
+        equal(CapsuleMetrics.width, 246, "capsule width")
+    }
+
+    static func textCleanup() {
+        let code = "```swift\nlet value = computeSomethingLong(argument: 42, other: \"x\")\nprint(value)\n```"
+        let shield = CodeLiteralShield.shield("解释一下：\n\(code)\n谢谢")
+        check(shield.hasPlaceholders, "long code block shielded")
+        equal(shield.restore(in: "Explain:\n[[CODE_BLOCK_0]]\nThanks"), "Explain:\n\(code)\nThanks", "restore")
+        let pair = ResolvedLanguagePair(detectedSource: .zhHans, target: .enUS, customLanguageName: "")
+        equal(PrePostAccelerator.postprocessOutput("Translation: \"Run the tests.\"", pair: pair, originalSource: "跑一下测试"), "Run the tests.", "postprocess")
+    }
+}
