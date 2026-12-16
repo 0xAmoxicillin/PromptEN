@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon (NotifyIcon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Lets the project build (not run) on macOS / Linux, e.g. for quick compile checks. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>PromptEN</AssemblyName>
+    <RootNamespace>PromptEN.App</RootNamespace>
+    <ApplicationIcon>Assets\PromptEN.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF0001: the Fluent ThemeMode API is still marked experimental.
+         WFO0003: a WinForms analyzer; this is a WPF app (WinForms only hosts the tray icon), and
+         WPF takes its PerMonitorV2 DPI mode from app.manifest. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms is only here for NotifyIcon: keep its namespaces out of the global usings. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PromptEN.Core\PromptEN.Core.csproj" />
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\logo-small.png" />
+    <Resource Include="Assets\PromptEN.ico" />
+  </ItemGroup>
+</Project>

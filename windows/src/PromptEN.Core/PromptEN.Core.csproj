@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Platform-neutral logic shared with the macOS app (prompts, language rules, API protocol).
+       Kept free of Windows APIs so the unit tests run on any OS. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PromptEN.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PromptEN.Core.Tests" />
+  </ItemGroup>
+</Project>

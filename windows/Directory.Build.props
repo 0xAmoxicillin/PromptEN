@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- One version for both apps: the repo's VERSION file (also read by build.sh). -->
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</Version>
+    <Product>PromptEN</Product>
+    <Company>PromptEN</Company>
+    <Copyright>MIT License</Copyright>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
