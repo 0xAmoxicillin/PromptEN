@@ -123,7 +123,7 @@ public partial class CapsuleWindow : Window
         RecordDot.Visibility = Show(mood == CapsuleMood.Listening);
         RecordHalo.Fill = RecordCore.Fill = SkinBrushes.RoseBrush;
         StateGlyph.Visibility = Show(mood is CapsuleMood.Success or CapsuleMood.Error);
-        StateGlyph.Text = mood == CapsuleMood.Error ? "" : "";
+        StateGlyph.Text = mood == CapsuleMood.Error ? "" : ""; // Error / Completed: both circled
         StateGlyph.Foreground = mood == CapsuleMood.Error ? SkinBrushes.CoralBrush : SkinBrushes.EmeraldBrush;
 
         var badge = HotkeyPresets.ShortBadge(HotkeyPresets.Find(HotkeyPresets.Voice, _settings.VoiceHotkey));

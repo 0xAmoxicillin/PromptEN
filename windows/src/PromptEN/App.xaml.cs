@@ -33,6 +33,8 @@ public partial class App : Application
         var selfTestDir = e.Args.Length >= 2 && e.Args[0] == "--selftest" ? Path.GetFullPath(e.Args[1]) : null;
         if (selfTestDir is null && !ClaimSingleInstance()) return;
 
+        // First launch on this PC: no settings file yet (checked before loading).
+        var firstRun = selfTestDir is null && !File.Exists(AppSettings.DefaultPath);
         AppSettings.Protector = new DpapiProtector();
         Settings = selfTestDir is null ? AppSettings.Load() : AppSettings.Load(Path.Combine(selfTestDir, "settings.json"));
         var history = new HistoryStore(selfTestDir is null ? HistoryStore.DefaultPath : null);
@@ -82,6 +84,10 @@ public partial class App : Application
         {
             Vm.ActiveTab = PanelTab.Settings;
             ShowPanel();
+        }
+        else if (firstRun)
+        {
+            Vm.ShowFirstRunHintIfNeeded();
         }
         Vm.Prewarm();
     }

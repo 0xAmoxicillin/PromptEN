@@ -133,7 +133,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         _capsuleReset.Stop();
         Mood = mood;
-        _capsuleMessage = message;
+        // The capsule draws its own circled check for success, so the text drops its leading ✓.
+        _capsuleMessage = mood == CapsuleMood.Success ? message?.TrimStart('✓', ' ') : message;
         Raise(nameof(CapsuleText));
     }
 
@@ -706,6 +707,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ActiveTab = PanelTab.Settings;
         StatusMessage = message;
         IsStatusError = true;
+        RequestShowPanel?.Invoke();
+    }
+
+    /// First launch on a PC without a Magpie gateway: open the settings with a hint instead of
+    /// letting the first translation fail against the default provider.
+    internal void ShowFirstRunHintIfNeeded()
+    {
+        if (Settings.Provider != ApiProvider.Magpie || Settings.HasCustomMagpieOverride) return;
+        if (MagpieDiscovery.Resolve().IsGatewayDetected) return;
+        ActiveTab = PanelTab.Settings;
+        StatusMessage = "未检测到本机 Magpie：请选择服务商（OpenAI 兼容 / Gemini / Claude）并填入 API Key";
+        IsStatusError = false;
         RequestShowPanel?.Invoke();
     }
 

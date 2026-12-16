@@ -19,17 +19,17 @@
     <app:EqualsConverter x:Key="Equals" />
     <app:EqualsToVisibilityConverter x:Key="ShowIf" />
     <Style x:Key="IconKey" TargetType="Button" BasedOn="{StaticResource FlatButton}">
-      <Setter Property="Width" Value="23" />
+      <Setter Property="Width" Value="21" />
       <Setter Property="Height" Value="23" />
-      <Setter Property="Margin" Value="1,0" />
+      <Setter Property="Margin" Value="0" />
       <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
       <Setter Property="FontSize" Value="11.5" />
       <Setter Property="Foreground" Value="#A6FFFFFF" />
     </Style>
     <Style x:Key="MenuChip" TargetType="Button" BasedOn="{StaticResource FlatButton}">
       <Setter Property="Height" Value="25" />
-      <Setter Property="Padding" Value="6,0" />
-      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="#EBFFFFFF" />
     </Style>
@@ -70,33 +70,29 @@
         </Grid.RowDefinitions>
 
         <!-- ===== top bar ===== -->
-        <Grid x:Name="TopBar" Grid.Row="0" Margin="8,0" Background="Transparent">
+        <Grid x:Name="TopBar" Grid.Row="0" Margin="8,0">
+          <!-- The window keys take their width first (Auto column). If the chips ever run out of room they
+               are clipped at their end instead of pushing minimise / close off the panel. -->
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <Button x:Name="SourceChip" Grid.Column="0" Style="{StaticResource MenuChip}" ToolTip="源语言" />
-          <Button x:Name="SwapKey" Grid.Column="1" Style="{StaticResource IconKey}" Content="&#xE8AB;" ToolTip="互换方向（有结果时把结果反向翻回去）" />
-          <Button x:Name="TargetChip" Grid.Column="2" Style="{StaticResource MenuChip}" ToolTip="目标语言" />
-          <Button x:Name="ModeChip" Grid.Column="3" Style="{StaticResource PillButton}" Margin="4,0,0,0" Padding="9,3" FontSize="11.5" FontWeight="SemiBold" />
-          <Button x:Name="AgentChip" Grid.Column="4" Style="{StaticResource MenuChip}" FontWeight="Normal" FontSize="11" Foreground="#8CFFFFFF" ToolTip="针对目标 Agent 微调英文风格" />
-          <Border x:Name="DragArea" Grid.Column="5" Background="Transparent" ToolTip="按住拖动" />
-          <Button x:Name="MicKey" Grid.Column="6" Style="{StaticResource IconKey}" Content="&#xE720;" ToolTip="语音输入：说中文，自动填进输入框并翻译（再点一次结束）" />
-          <Button x:Name="PasteKey" Grid.Column="7" Style="{StaticResource IconKey}" Content="&#xE77F;" ToolTip="粘贴剪贴板并立即互译" />
-          <Button x:Name="HistoryKey" Grid.Column="8" Style="{StaticResource IconKey}" Content="&#xE81C;" ToolTip="最近记录" />
-          <Button x:Name="SettingsKey" Grid.Column="9" Style="{StaticResource IconKey}" Content="&#xE713;" ToolTip="接口与设置" />
-          <Button x:Name="MinimizeKey" Grid.Column="10" Style="{StaticResource IconKey}" Content="&#xE921;" ToolTip="缩成迷你灵动岛胶囊" />
-          <Button x:Name="CloseKey" Grid.Column="11" Style="{StaticResource IconKey}" Content="&#xE711;" FontSize="10.5" ToolTip="彻底隐藏到托盘" />
+          <Border x:Name="DragArea" Background="Transparent" ToolTip="按住拖动" />
+          <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" ClipToBounds="True">
+            <Button x:Name="SourceChip" Style="{StaticResource MenuChip}" ToolTip="源语言" />
+            <Button x:Name="SwapKey" Style="{StaticResource IconKey}" Content="&#xE8AB;" ToolTip="互换方向（有结果时把结果反向翻回去）" />
+            <Button x:Name="TargetChip" Style="{StaticResource MenuChip}" ToolTip="目标语言" />
+            <Button x:Name="ModeChip" Style="{StaticResource PillButton}" Margin="3,0,0,0" Padding="7,2" FontSize="11.5" FontWeight="SemiBold" />
+            <Button x:Name="AgentChip" Style="{StaticResource MenuChip}" FontWeight="Normal" FontSize="10.5" Foreground="#8CFFFFFF" ToolTip="针对目标 Agent 微调英文风格" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="MicKey" Style="{StaticResource IconKey}" Content="&#xE720;" ToolTip="语音输入：说中文，自动填进输入框并翻译（再点一次结束）" />
+            <Button x:Name="PasteKey" Style="{StaticResource IconKey}" Content="&#xE77F;" ToolTip="粘贴剪贴板并立即互译" />
+            <Button x:Name="HistoryKey" Style="{StaticResource IconKey}" Content="&#xE81C;" ToolTip="最近记录" />
+            <Button x:Name="SettingsKey" Style="{StaticResource IconKey}" Content="&#xE713;" ToolTip="接口与设置" />
+            <Button x:Name="MinimizeKey" Style="{StaticResource IconKey}" Content="&#xE921;" ToolTip="缩成迷你灵动岛胶囊" />
+            <Button x:Name="CloseKey" Style="{StaticResource IconKey}" Content="&#xE711;" FontSize="10.5" ToolTip="彻底隐藏到托盘" />
+          </StackPanel>
         </Grid>
         <Rectangle Grid.Row="0" VerticalAlignment="Bottom" Height="1" Fill="#12FFFFFF" />
 

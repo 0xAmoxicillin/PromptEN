@@ -135,7 +135,23 @@ final class TranslatorViewModel: ObservableObject {
         } else {
             surfaceMode = .miniCapsule
             APIClient.shared.prewarmConnection(settings: AppSettings.shared)
+            showFirstRunProviderHintIfNeeded()
         }
+    }
+
+    /// First launch on a Mac without a Magpie gateway: open the settings with a hint instead of
+    /// letting the first translation fail against the default provider. Shown once.
+    private func showFirstRunProviderHintIfNeeded() {
+        let key = "firstRunProviderHintV1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        let settings = AppSettings.shared
+        guard settings.provider == APIProvider(rawValue: "magpie_auto"),
+              settings.magpieCustomPortOrURL.trimmingCharacters(in: .whitespaces).isEmpty,
+              !MagpieDiscovery.resolve().isGatewayDetected else { return }
+        surfaceMode = .compactWindow
+        activeTab = .settings
+        statusMessage = "未检测到本机 Magpie：请选择服务商（OpenAI 兼容 / Gemini / Claude）并填入 API Key"
     }
 
     // MARK: - History Persistence
