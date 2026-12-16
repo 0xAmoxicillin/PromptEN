@@ -97,6 +97,15 @@ jobs:
           $png = @(Get-ChildItem "$out/*.png").Count
           if ($png -lt 10) { throw "expected at least 10 screenshots, got $png" }
 
+      - name: Smoke test (a normal launch stays up)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath 'out/win-x64/PromptEN.exe' -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { throw "PromptEN exited during startup with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host 'PromptEN stayed up for 8 s'
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:

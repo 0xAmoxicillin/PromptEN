@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using PromptEN.App.Native;
+using PromptEN.App.Services;
 using PromptEN.App.Voice;
 using PromptEN.Core;
 
@@ -88,6 +90,21 @@ internal static class SelfTest
                 Render(panel, dir, "panel-5-settings-full", report);
                 scroller.Height = height;
             }
+
+            // The plumbing a normal launch creates (hotkeys, voice-key hook, tray, clipboard).
+            using (var messages = new MessageWindow())
+            {
+                var registered = messages.Register(99, Win32.MOD_CONTROL | Win32.MOD_ALT | Win32.MOD_SHIFT, 0x7B);
+                messages.Unregister(99);
+                report.Add($"message window + hotkey: {registered}");
+            }
+            using (var hook = new VoiceKeyHook(app.Dispatcher))
+            {
+                hook.Enabled = true;
+                report.Add($"keyboard hook: {hook.Enabled}");
+            }
+            using (new TrayIcon(app)) report.Add("tray icon: ok");
+            report.Add($"clipboard roundtrip: {ClipboardOps.SetText("PromptEN selftest") && ClipboardOps.GetText() == "PromptEN selftest"}");
 
             // Non-visual sanity checks that need Windows.
             report.Add($"voice engine idle: {vm.Voice.Current == VoiceInputEngine.Phase.Idle}");
