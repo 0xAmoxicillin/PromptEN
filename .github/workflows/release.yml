@@ -45,3 +45,5 @@ jobs:
           body_path: notes.md
           files: dist/*
           fail_on_unmatched_files: true
+          # Draft first: the demo videos are uploaded from a Mac, then the release is published by hand.
+          draft: true

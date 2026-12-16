@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**.md']
   pull_request:
+    paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
   # The release workflow reuses these jobs, so a tag ships exactly what CI built and tested.
   workflow_call:
@@ -18,7 +20,10 @@ concurrency:
 jobs:
   macos:
     name: macOS · logic tests + universal build
-    runs-on: macos-latest
+    # The build is universal (arm64 + x86_64), so the host architecture does not matter. The hosted
+    # arm64 pool keeps dropping jobs ("not acquired by Runner"), so Intel is the default; set the
+    # MACOS_RUNNER repository variable (e.g. macos-26) to switch back without a commit.
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26-intel' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
