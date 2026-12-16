@@ -69,11 +69,19 @@ macOS + Windows · 🎙 语音输入 · ✂️ 秒译替换原文 · 20+ 语言�
 
 ## 界面截图
 
+**🍎 macOS**
+
 | 迷你胶囊 | 展开输入条 |
 | --- | --- |
 | <img src="docs/screenshots/capsule.png" width="360" alt="迷你胶囊" /> | <img src="docs/screenshots/input.png" width="420" alt="展开输入条" /> |
 | **真实翻译结果（中 → 英）** | **设置页 · 换肤** |
 | <img src="docs/screenshots/result.png" width="420" alt="翻译结果" /> | <img src="docs/screenshots/settings.png" width="420" alt="设置与换肤" /> |
+
+**🪟 Windows**（CI 里由 `PromptEN.exe --selftest` 自动渲染的真实界面）
+
+| 胶囊：待机 · 翻译中 · 听写中 · 完成 · 出错 | 输入与结果 |
+| --- | --- |
+| <img src="docs/screenshots/windows-capsules.png" width="266" alt="Windows 胶囊的五种状态" /> | <img src="docs/screenshots/windows-result.png" width="412" alt="Windows 输入框与翻译结果" /> |
 
 <details>
 <summary><b>操作演示 GIF · Logo 动画</b></summary>
@@ -133,7 +141,8 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 3. 按提示授权：
    - **辅助功能**（替换原文、语音直接打字、右 ⌥ 语音键都需要）：系统设置 › 隐私与安全性 › 辅助功能 › 打开 PromptEN
    - **麦克风** 和 **语音识别**：第一次用语音输入时弹窗，点「允许」
-4. 屏幕上出现灵动岛胶囊，菜单栏出现双气泡图标，就可以用了
+4. 模型后端：本机装了 Magpie 会自动跟随；没有的话，第一次启动会自动打开设置页，选 **OpenAI 兼容 / Gemini / Claude** 并填入 API Key（见下方「配置」）
+5. 屏幕上出现灵动岛胶囊，菜单栏出现双气泡图标，就可以用了
 
 ### 🪟 Windows
 
@@ -142,7 +151,8 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.1.0-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
 2. 若出现 SmartScreen 提示：点「更多信息 › 仍要运行」（开源项目，暂无代码签名证书）
 3. 屏幕顶部出现灵动岛胶囊，托盘里有 PromptEN 图标
-4. 语音输入用的是 Windows 听写：请在 **设置 › 隐私和安全性 › 语音** 打开「联机语音识别」，并在 **设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项** 装好「语音识别」
+4. 模型后端：本机没有 Magpie 时，第一次启动会自动打开设置页，选 **OpenAI 兼容 / Gemini / Claude** 并填入 API Key
+5. 语音输入用的是 Windows 听写：请在 **设置 › 隐私和安全性 › 语音** 打开「联机语音识别」，并在 **设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项** 装好「语音识别」
 
 ### 从源码构建
 
@@ -232,7 +242,8 @@ PromptEN/
 ## 开发与 CI
 
 - 每次 push / PR：macOS 跑逻辑测试 + 通用二进制构建 + 签名校验；Windows 跑提示词一致性检查、91 个单元测试、x64 / ARM64 单文件发布，并用 `PromptEN.exe --selftest` 把每个界面状态渲染成截图存为构件
-- 推送 `v*` 标签：复用同一套构建，生成 SHA256 校验和，自动发布 GitHub Release
+- 推送 `v*` 标签：复用同一套构建，生成 SHA256 校验和，自动创建 GitHub Release 草稿；传好演示视频、核对校验和后再正式发布
+- 只改 `docs/` 或 Markdown 的提交不触发构建
 - 改了 Swift 里的提示词或皮肤？运行 `python3 windows/tools/sync_from_macos.py` 同步到 Windows，CI 会检查两边是否一致
 
 ## 已知限制 / Roadmap
