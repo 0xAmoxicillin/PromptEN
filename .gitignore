@@ -12,3 +12,11 @@ DerivedData/
 
 # Local scratch
 *.log
+
+# Windows (.NET) build output
+windows/**/bin/
+windows/**/obj/
+windows/**/TestResults/
+*.user
+out/
+selftest/

@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # The release workflow reuses these jobs, so a tag ships exactly what CI built and tested.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
+jobs:
+  macos:
+    name: macOS · logic tests + universal build
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Logic tests
+        run: ./Tests/run.sh
+
+      - name: Build (arm64 + x86_64)
+        run: ARCHS="arm64 x86_64" ./build.sh
+
+      - name: Verify the bundle
+        run: |
+          set -euo pipefail
+          BIN=PromptEN.app/Contents/MacOS/PromptEN
+          lipo -archs "$BIN" | tee /dev/stderr | grep -q 'x86_64 arm64'
+          vtool -show-build "$BIN" | grep -q 'minos 14.0'
+          codesign --verify --deep --strict PromptEN.app
+          plutil -lint PromptEN.app/Contents/Info.plist
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' PromptEN.app/Contents/Info.plist)" = "$(tr -d '[:space:]' < VERSION)"
+          /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' PromptEN.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :NSSpeechRecognitionUsageDescription' PromptEN.app/Contents/Info.plist
+
+      - name: Package
+        run: ditto -c -k --sequesterRsrc --keepParent PromptEN.app "PromptEN-$(tr -d '[:space:]' < VERSION)-macOS-universal.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PromptEN-macOS
+          path: PromptEN-*-macOS-universal.zip
+          if-no-files-found: error
+
+  windows:
+    name: Windows · unit tests + publish + UI self-test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Prompts and skins in sync with macOS
+        run: python windows/tools/sync_from_macos.py --check
+
+      - name: Unit tests
+        run: dotnet test windows/tests/PromptEN.Core.Tests -c Release
+
+      - name: Publish (x64 + arm64, self-contained single file)
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          foreach ($rid in 'win-x64', 'win-arm64') {
+            dotnet publish windows/src/PromptEN -c Release -r $rid --self-contained `
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+              -p:EnableCompressionInSingleFile=true -p:DebugType=none -o "out/$rid"
+            if ($LASTEXITCODE -ne 0) { throw "publish $rid failed" }
+            $arch = $rid.Substring(4)
+            Compress-Archive -Path "out/$rid/PromptEN.exe" -DestinationPath "PromptEN-$version-Windows-$arch.zip"
+          }
+          Get-ChildItem PromptEN-*.zip | Format-Table Name, Length
+
+      - name: UI self-test (renders every screen to PNG)
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD 'selftest'
+          $p = Start-Process -FilePath 'out/win-x64/PromptEN.exe' -ArgumentList '--selftest', "`"$out`"" -PassThru -Wait
+          if (Test-Path "$out/selftest.txt") { Get-Content "$out/selftest.txt" }
+          if ($p.ExitCode -ne 0) { throw "self-test exited with $($p.ExitCode)" }
+          $png = @(Get-ChildItem "$out/*.png").Count
+          if ($png -lt 10) { throw "expected at least 10 screenshots, got $png" }
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: PromptEN-Windows-selftest
+          path: selftest/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PromptEN-Windows
+          path: PromptEN-*-Windows-*.zip
+          if-no-files-found: error
