@@ -1,27 +1,42 @@
 <div align="center">
 
-<img src="Assets/AppIcon-256.png" width="128" alt="PromptEN App Icon" />
+<img src="Assets/AppIcon-256.png" width="120" alt="PromptEN" />
 
 # PromptEN
 
-**中文思考 · 英文表达 —— 为 AI Coding Agent 打造的原生 macOS 悬浮互译器（自动识别 20+ 语言）**
+**中文思考 · 英文表达 —— 给 Claude Code / Codex / Gemini 用的悬浮翻译器**
 
-[![Platform](https://img.shields.io/badge/platform-macOS%2013%2B-000000?logo=apple&logoColor=white)](#快速开始)
-[![Swift](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)](#项目结构)
+写一句中文、说一句中文，地道的美式工程师英文就出现在 Agent 的输入框里。<br/>
+macOS + Windows · 🎙 语音输入 · ✂️ 秒译替换原文 · 20+ 语言自动互译 · 开源免费
+
+[![CI](https://github.com/0xAmoxicillin/PromptEN/actions/workflows/ci.yml/badge.svg)](https://github.com/0xAmoxicillin/PromptEN/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/0xAmoxicillin/PromptEN?color=6366f1)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/0xAmoxicillin/PromptEN/total?color=22c55e)](https://github.com/0xAmoxicillin/PromptEN/releases)
+[![Stars](https://img.shields.io/github/stars/0xAmoxicillin/PromptEN?style=flat&color=f59e0b)](https://github.com/0xAmoxicillin/PromptEN/stargazers)
+[![macOS](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#-macos)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#-windows)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v1.0.0-6366f1)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4)](#贡献)
 
-超轻量 · 零第三方依赖 · 开源免费 —— 常驻屏幕边缘的「黑曜石灵动胶囊」。
-`⌘⇧R` 一键把剪贴板里的中文 prompt 变成地道美式工程师英文，也能把 Agent 的英文回复译回中文；**自动识别并互译 20+ 种语言**（中 / 英 / 日 / 韩 / 俄 / 法 / 德 / 西 / 越 / 阿…）。
+[![下载 macOS 版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-macOS%20%E9%80%9A%E7%94%A8%E7%89%88-111111?logo=apple&logoColor=white&style=for-the-badge)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
+[![下载 Windows 版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20x64%20%C2%B7%20ARM64-0078D4?style=for-the-badge)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
 
-<img src="docs/promo.gif" width="720" alt="PromptEN real product demo" />
+<img src="docs/promo.gif" width="760" alt="PromptEN 真实录屏：在 Claude Code 里写中文，点一下秒译变成英文" />
 
-<sub>🎬 真实录屏（Openscreen 一镜到底 · 自动跟随放大）：点开灵动岛用中文写需求 → 回车秒出地道英文 Prompt → 一键「切回粘贴」发给 Claude Code → 日语 / 韩语等 20+ 语种同样一键转英文 · <a href="docs/promo.mp4">高清 MP4</a></sub>
+<sub>🎬 真实录屏（一镜到底 · 全程真实操作）：在 Claude Code 里写中文 → 选中复制 → 点一下「秒译」→ 地道英文 Prompt<br/>
+完整视频：<a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-1080p.mp4">🔥 64 秒燃版宣传片</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4">🎞 4 分半完整操作演示</a></sub>
 
 </div>
 
 ---
+
+## 🆕 v1.1.0 新功能
+
+| | |
+| --- | --- |
+| **🎙 语音输入** | 按住 **右 ⌥**（Windows：**右 Ctrl**）说中文，松开 → 翻译好的英文直接打进当前输入框。轻按一下是免提模式，停顿 2.4 秒自动结束；也可以点胶囊上的 🎙。口语里的「嗯、那个、就是说」会被自动去掉，你的剪贴板用完即原样还原。 |
+| **✂️ 秒译替换原文** | 在终端（Claude Code / Codex）里写完中文 → 选中复制 → 点「秒译」或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）→ **中文被自动删掉，英文就地出现**，不用再手动删一遍。在编辑器、浏览器输入框里则直接替换选中的原文。复制的是英文回复时只把中文译文放进剪贴板，绝不动你的输入框。 |
+| **🪟 Windows 版** | 同样的灵动岛胶囊、输入框、4 套皮肤、语音输入和替换原文；托盘常驻，单个 exe 免安装，x64 / ARM64 都有。 |
+| **🧪 CI/CD** | 每次提交自动跑 macOS 逻辑测试、Windows 91 个单元测试、通用二进制构建和 Windows 界面自测截图；打 tag 自动构建并发布 Release。 |
 
 ## 为什么是 PromptEN？
 
@@ -34,36 +49,42 @@
 
 ## 核心特性
 
-- **黑曜石灵动胶囊，三级形态**
-  - **迷你胶囊 `218 × 38` px**：静贴屏幕边缘，零弹窗、不抢焦点；待机时有像素小螃蟹 Clawd 在胶囊顶上散步
-  - **Spotlight 输入条 `392 × 136` px**：`⌘⇧E` 展开，原生 NSTextView，完美兼容 macOS 中文输入法
-  - **结果抽屉**：译文流式出现时自动向下展开；`切回粘贴 ↵` 一键复制 + 缩回胶囊 + 切回刚才的窗口
-- **智能双向互译 + 20+ 语言**：自动识别任意语言；`智能互译`（中→英 / 任意外语→中）；日/韩/俄/法/德/西/葡/越/阿/泰/意/土/印尼/荷/波/乌/印地… 以及任意自定义语种；一键回译
-- **AI Agent 专用 Prompt 引擎**：面向 Claude Code / OpenAI Codex / Google Gemini 的术语校准与风格规则；`直译` / `结构化增强` / `要点提炼` 三种模式
-- **`CodeLiteralShield` 代码块保护**：翻译前把 ≥60 字符的多行 ` ``` ` 代码块替换为 `[[CODE_BLOCK_n]]` 占位符，译后原样回填——代码块 100% 零改动，行内代码 / 路径 / URL 由提示词约束保留
-- **通用模型加速引擎（任何模型都快且准）**：停笔 `0.75s` 静默预推理 · TLS/TCP 连接预热 · `2.6s` 慢节点双路竞速（主请求已出字或限流时自动放弃兜底，绝不空等）· `429/503` 自动退避重试 · 模型能力记忆（Qwen3 `enable_thinking: false` / Gemini `thinkingBudget: 0` / `reasoning_effort: low`，不支持则毫秒级无感降级）· 80 条内存缓存
-- **多后端**：Magpie 局域网自动跟随（读取 `~/.config/magpie/gateway.json` 与物理网卡 IP，离线回退 `127.0.0.1`；模型与额度由你的 Magpie 配置决定）· OpenAI 兼容中转 · Gemini · Claude
-- **4 套皮肤**：黑曜石 / 熔金 / 极光 / 霓虹，设置页实时切换
-- **原生轻量**：纯 Swift + AppKit/SwiftUI，无任何第三方依赖，单条 `swiftc` 命令编译；`LSUIElement` 无 Dock 图标，常驻菜单栏
-- **安全**：API Key 存 macOS 登录钥匙串（Keychain），旧版 UserDefaults 明文自动迁移；Gemini Key 只走 `x-goog-api-key` 请求头，不进 URL；翻译历史仅本地保存最近 15 条
+- **灵动岛胶囊，三级形态**：迷你胶囊（`246 × 38`）静贴屏幕边缘、从不抢焦点，像素小螃蟹 Clawd 在顶上散步 → `⌘⇧E` / `Ctrl+Alt+E` 展开输入框（完美兼容中文输入法）→ 译文流式出现在结果抽屉，`切回粘贴 ↵` 直接粘贴进原来的输入框
+- **🎙 语音输入**：macOS 用系统语音识别（装了离线包时全程本机完成），Windows 用系统听写；支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어；说完先翻译再输入，也可以设成直接输入原话
+- **✂️ 秒译替换原文**：终端里按字数精确删掉原文再粘贴（节奏均匀，TUI 不丢键），编辑器里通过辅助功能 / UI Automation 定位原文后原地替换；复制的已是目标语言时绝不删除任何内容
+- **智能双向互译 + 20+ 语言**：自动识别任意语言；`智能互译`（中→英 / 任意外语→中）；日 / 韩 / 俄 / 法 / 德 / 西 / 葡 / 越 / 阿 / 泰 / 意 / 土 / 印尼 / 荷 / 波 / 乌 / 印地，以及任意自定义语言
+- **AI Agent 专用 Prompt 引擎**：面向 Claude Code / OpenAI Codex / Google Gemini 的术语校准与风格规则（endpoint、IDOR、authorization bypass…）；`直译` / `结构化增强` / `要点提炼` 三种模式
+- **`CodeLiteralShield` 代码块保护**：≥60 字符的多行代码块翻译前换成 `[[CODE_BLOCK_n]]` 占位符，译后原样回填，代码 100% 不被改动
+- **快**：停笔 0.75 s 静默预推理 · 连接预热 · 2.6 s 慢节点双路竞速 · 429/503 自动重试 · 80 条内存缓存
+- **多后端**：Magpie 局域网网关自动发现（离线回退 `127.0.0.1`）· 任意 OpenAI 兼容中转 · Gemini · Claude
+- **4 套皮肤**：黑曜石 / 熔金 / 极光 / 霓虹，macOS 与 Windows 共用同一套配色
+- **轻**：macOS 版纯 Swift + AppKit/SwiftUI、零第三方依赖；Windows 版 .NET 10 WPF 单文件 exe；两端共用同一份提示词（由脚本从 Swift 源码生成，CI 校验一致）
+
+## 🎬 宣传片与操作视频
+
+| 视频 | 时长 | 下载 |
+| --- | --- | --- |
+| 🔥 燃版宣传片 | 64 秒 | [1080p](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-1080p.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-4K.mp4) |
+| 🎞 完整操作演示（Claude Code 多轮实操） | 4 分 28 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-4K.mp4) |
 
 ## 界面截图
 
 | 迷你胶囊 | 展开输入条 |
 | --- | --- |
-| <img src="docs/screenshots/capsule.png" width="360" alt="mini capsule" /> | <img src="docs/screenshots/input.png" width="420" alt="input bar" /> |
+| <img src="docs/screenshots/capsule.png" width="360" alt="迷你胶囊" /> | <img src="docs/screenshots/input.png" width="420" alt="展开输入条" /> |
 | **真实翻译结果（中 → 英）** | **设置页 · 换肤** |
-| <img src="docs/screenshots/result.png" width="420" alt="translation result" /> | <img src="docs/screenshots/settings.png" width="420" alt="settings & skins" /> |
+| <img src="docs/screenshots/result.png" width="420" alt="翻译结果" /> | <img src="docs/screenshots/settings.png" width="420" alt="设置与换肤" /> |
 
-**操作演示 GIF（原始录屏）**
+<details>
+<summary><b>操作演示 GIF · Logo 动画</b></summary>
 
-<img src="docs/demo.gif" width="560" alt="PromptEN operation demo" />
+<img src="docs/demo.gif" width="560" alt="PromptEN 操作演示" />
 
-<div align="center">
-<img src="docs/logo-anim.gif" width="220" alt="PromptEN logo animation" />
+<img src="docs/logo-anim.gif" width="220" alt="PromptEN Logo 动画" />
 
-<sub>Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 动画：[docs/logo-anim.gif](docs/logo-anim.gif) · 宣传短片：[docs/promo.mp4](docs/promo.mp4) · Logo 开场片：[docs/logo-intro.mp4](docs/logo-intro.mp4)</sub>
-</div>
+Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开场片：[docs/logo-intro.mp4](docs/logo-intro.mp4)
+
+</details>
 
 ## 实测速度
 
@@ -88,6 +109,9 @@
 | 中 ⇄ 英双向 | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 本地 / 局域网模型 | ✅ Magpie 自动发现 + 任意 OpenAI 兼容 | BYOK 云端 / Ollama | 多引擎 | 多引擎 | — |
 | 零弹窗剪贴板秒译 | ✅ `⌘⇧R` | ❌ | 部分 | ❌ | ❌ |
+| 秒译后自动替换原文 | ✅ 终端里先删中文再粘贴，编辑器里原地替换 | — | — | — | ❌ 要手动删 |
+| 语音输入直出英文 | ✅ 说中文 → 译文直接打进输入框 | — | — | — | — |
+| Windows | ✅ 单文件 exe（x64 / ARM64） | — | 部分（Pot） | ✅ 浏览器内 | — |
 | 代码块保护 | ✅ 占位符回填 | ✅ 占位符 | ❌ | ❌ | — |
 | 换肤 | ✅ 4 套 | — | — | — | — |
 
@@ -95,91 +119,131 @@
 
 ## 快速开始
 
-### 下载安装（macOS 13+，Apple Silicon）
+### 🍎 macOS
 
-1. 前往 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-v1.0.0-macOS-arm64.zip`
-2. 解压后把 `PromptEN.app` 拖进「应用程序」
-3. 首次打开若被 Gatekeeper 拦截（ad-hoc 签名、未公证）：右键 → 打开；或执行：
+> macOS 14 及以上，Apple 芯片 / Intel 通用
+
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.1.0-macOS-universal.zip`，解压后把 `PromptEN.app` 拖进「应用程序」
+2. 首次打开若提示「无法验证开发者」（开源项目，未做 Apple 公证）：到 **系统设置 › 隐私与安全性** 底部点「仍要打开」，或执行
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/PromptEN.app
    ```
 
-4. 启动后屏幕右上角出现胶囊，菜单栏出现双气泡图标
+3. 按提示授权：
+   - **辅助功能**（替换原文、语音直接打字、右 ⌥ 语音键都需要）：系统设置 › 隐私与安全性 › 辅助功能 › 打开 PromptEN
+   - **麦克风** 和 **语音识别**：第一次用语音输入时弹窗，点「允许」
+4. 屏幕上出现灵动岛胶囊，菜单栏出现双气泡图标，就可以用了
+
+### 🪟 Windows
+
+> Windows 10 / 11，x64 或 ARM64（骁龙）
+
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.1.0-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
+2. 若出现 SmartScreen 提示：点「更多信息 › 仍要运行」（开源项目，暂无代码签名证书）
+3. 屏幕顶部出现灵动岛胶囊，托盘里有 PromptEN 图标
+4. 语音输入用的是 Windows 听写：请在 **设置 › 隐私和安全性 › 语音** 打开「联机语音识别」，并在 **设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项** 装好「语音识别」
 
 ### 从源码构建
 
 ```zsh
-./build.sh        # 编译 + 拷贝图标 + ad-hoc 签名，产物 PromptEN.app
-open PromptEN.app
-```
+# macOS
+./build.sh                          # 本机架构 → PromptEN.app
+ARCHS="arm64 x86_64" ./build.sh     # 通用二进制（Release 用这个）
+./Tests/run.sh                      # 逻辑测试
 
-依赖：macOS 13+、Xcode Command Line Tools（`swiftc`）。`build.sh` 会自动生成 Info.plist、拷贝 `Assets/AppIcon.icns`、编译全部 `Sources/*.swift` 并签名；Intel Mac 上执行同一命令即可原生编译。
+# Windows（.NET 10 SDK；在 macOS / Linux 上也能编译）
+dotnet test windows/tests/PromptEN.Core.Tests
+dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+```
 
 ## 使用方法
 
-| 操作 | 快捷键 |
-| --- | --- |
-| 展开 / 收起输入条 | `⌘⇧E`（设置页可换 `⌃⌥E` / `⌥Z` / `⌥\`` / `⌘⇧L`） |
-| 无弹窗秒译剪贴板 | `⌘⇧R` |
-| 翻译 | `Enter`（`Shift+Enter` 换行） |
-| 清空 / 收起 | `Esc` |
-| 彻底隐藏到菜单栏 | `⌘W` |
-| 退出 | `⌘Q` |
+### ✂️ 秒译 · 替换原文（最常用）
 
-**最丝滑的用法（零弹窗盲翻）**：在终端 / IDE 里选中中文 prompt → `⌘X` 剪切 → `⌘⇧R` → 胶囊变绿 `✓ 已复制英语` → `⌘V` 粘贴。全程光标不离开原窗口。
+1. 在 Claude Code / Codex 的输入框里直接写中文
+2. 选中这段中文，复制
+3. 点一下胶囊上的 **「秒译 → 英语」**，或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）
+4. 胶囊变绿 `✓ 已替换为英语`：中文已经被删掉，地道英文就在原处，直接回车发送
 
-**展开模式**：`⌘⇧E` 打开输入条，直接输入或粘贴（粘贴自动翻译）→ 译文流式出现在结果抽屉 → `切回粘贴 ↵` 自动复制并切回上一个 App。
+在编辑器、浏览器输入框里同样适用（替换选中的原文）。复制 Agent 的英文回复再秒译，则得到中文译文（放在剪贴板，不会动你的输入框）。
+
+### 🎙 语音输入
+
+| 方式 | macOS | Windows |
+| --- | --- | --- |
+| 按住说话，松开就输入 | 按住 **右 ⌥** | 按住 **右 Ctrl** |
+| 免提（停顿 2.4 秒自动结束） | 轻按一下 **右 ⌥** | 轻按一下 **右 Ctrl** |
+| 鼠标 | 点胶囊上的 🎙 | 点胶囊上的 🎙 |
+| 说到一半想放弃 | 点胶囊上的 ✕ | 点胶囊上的 ✕ |
+
+展开输入框里也有 🎙：说的话先填进输入框并翻译，看一眼再「切回粘贴」。语音键、说话语言、是否先翻译都能在设置里改（右 ⌥ / 右 Ctrl 和别的键一起按时不会触发，不影响你的组合键）。
+
+### ⌨️ 快捷键
+
+| 操作 | macOS | Windows |
+| --- | --- | --- |
+| 展开 / 收起输入框 | `⌘⇧E`（可换） | `Ctrl+Alt+E`（可换） |
+| 秒译剪贴板 · 替换原文 | `⌘⇧R` | `Ctrl+Alt+R`（可换） |
+| 语音输入 | 右 `⌥`（可换 `⌥Space` 等） | 右 `Ctrl`（可换 `Ctrl+Alt+Space` 等） |
+| 翻译 / 换行 | `Enter` / `Shift+Enter` | `Enter` / `Shift+Enter` |
+| 清空 / 收起 | `Esc` | `Esc` |
+| 彻底隐藏 | `⌘W` | 胶囊上的 ✕ / 托盘菜单 |
 
 ## 配置
 
-- **Magpie 跟随（默认）**：自动读取 `~/.config/magpie/gateway.json` 的端口与 `caller-keys.json` 密钥，跟随本机局域网 IP；离线自动回退 `127.0.0.1` 并绕过系统代理直连。模型默认 `auto/hy4flash-free`，会从网关 `/v1/models` 自动发现可用免费 / 快速模型。
-- **自定义中转 / OpenAI 兼容 · Gemini · Claude**：设置页填入 Base URL、API Key、Model；支持常见模型快捷 chips 与「测试连接」。
-- **换肤**：设置页「皮肤」——黑曜石 / 熔金 / 极光 / 霓虹。
-- **其它开关**：静默预推理、双路竞速、粘贴自动翻译、失焦自动隐藏、像素小螃蟹显示等。
+- **Magpie 跟随（默认）**：自动读取 `~/.config/magpie/gateway.json` 的端口与 `caller-keys.json` 的密钥（Windows 为 `%USERPROFILE%\.config\magpie`），跟随本机局域网 IP，离线自动回退 `127.0.0.1` 并绕过系统代理
+- **自定义中转 / OpenAI 兼容 · Gemini · Claude**：在设置里填 Base URL、API Key、Model，可一键「测试连接」
+- **语音输入 · 自动替换**：语音键、说话语言、说完是否先翻译、秒译后是否替换原文、「切回粘贴」是否直接粘贴
+- **皮肤与行为**：黑曜石 / 熔金 / 极光 / 霓虹；静默预推理、双路竞速、粘贴自动翻译、失焦隐藏、开机自启（Windows）等
 
 ## 隐私与安全
 
-- 无遥测、无自建服务器：翻译请求只会发往你在设置里配置的接口
-- API Key 保存在 macOS 登录钥匙串（Keychain），旧版 UserDefaults 明文 Key 会在首次启动时自动迁移并清除
-- Gemini Key 仅通过 `x-goog-api-key` 请求头传递，不进入 URL
-- 翻译历史仅保存在本地 UserDefaults（最多 15 条）
+- 无遥测、无自建服务器：翻译请求只发往你在设置里配置的接口
+- API Key：macOS 存在登录钥匙串（Keychain），Windows 用 DPAPI 加密后存在本机，绝不明文落盘
+- 语音：macOS 优先在本机离线识别；Windows 听写由微软的联机语音识别完成（系统设置里可随时关闭）。录音只在你按下语音键期间进行，不保存
+- 剪贴板：语音输入借用剪贴板粘贴后立即还原，且标记为临时内容，不进 Windows 剪贴板历史 / 剪贴板管理器
+- 替换原文只在「你在当前应用里复制了这段文字」时才会删除原文，复制的已是目标语言时绝不删除
+- 翻译历史仅保存在本地（最多 15 条）
 
 ## 项目结构
 
 ```
 PromptEN/
-├── Sources/                        # Swift 源码（9 个文件，约 5,000 行，零第三方依赖）
-│   ├── AppMain.swift               # 悬浮 NSPanel、菜单栏、全局快捷键、多屏定位
-│   ├── Views.swift                 # SwiftUI 界面、4 套皮肤、IME 安全输入
-│   ├── DynamicIslandMascotView.swift # 灵动岛容器 + 像素小螃蟹 Clawd
-│   ├── TranslatorViewModel.swift   # 状态机、停笔预推理、历史、剪贴板
-│   ├── APIClient.swift             # OpenAI / Gemini / Claude 流式、双路竞速、限流重试
-│   ├── Models.swift                # 语言检测、Prompt 规则、CodeLiteralShield、Keychain
-│   ├── MagpieDiscovery.swift       # 局域网 Magpie 自动发现
-│   ├── HotkeyManager.swift         # Carbon 全局热键
-│   └── BrandLogo.swift             # 双气泡 Logo / 菜单栏模板图标
-├── Assets/                         # 图标生成器（CoreGraphics）与产物
-│   ├── make_app_icon.swift         # swift Assets/make_app_icon.swift Assets 一键重生成
-│   ├── AppIcon.icns / AppIcon-*.png
-│   └── LogoShowcase.png
-├── docs/                           # 截图、demo GIF、logo 动画、宣传短片
-├── build.sh                        # 一键编译 + 签名
-├── LICENSE                         # MIT
+├── Sources/                    # macOS 版（Swift，零第三方依赖）
+│   ├── AppMain.swift           # 悬浮面板、菜单栏、全局快捷键、辅助功能授权
+│   ├── Views.swift · VoiceUI.swift · DynamicIslandMascotView.swift   # 界面、皮肤、灵动岛、像素小螃蟹
+│   ├── TranslatorViewModel.swift   # 状态机、秒译与替换、语音输入、预推理、历史
+│   ├── VoiceInput.swift · VoiceTrigger.swift   # 语音识别、右 ⌥ 语音键
+│   ├── TextInjector.swift      # 替换原文：终端退格 + 粘贴、辅助功能定位选区、剪贴板还原
+│   ├── APIClient.swift · Models.swift · MagpieDiscovery.swift · HotkeyManager.swift · BrandLogo.swift
+├── Tests/                      # macOS 逻辑测试（./Tests/run.sh）
+├── windows/                    # Windows 版（.NET 10）
+│   ├── src/PromptEN.Core/      # 跨平台核心：语言规则、提示词、API 协议、设置（Generated/ 由脚本从 Swift 生成）
+│   ├── src/PromptEN/           # WPF 应用：胶囊、输入框、托盘、热键、听写、UI Automation、--selftest
+│   ├── tests/PromptEN.Core.Tests/   # 91 个 xUnit 测试
+│   └── tools/sync_from_macos.py     # 让两端提示词 / 皮肤保持一致
+├── .github/workflows/          # CI（ci.yml）与发布（release.yml）
+├── Assets/ · docs/             # 图标、截图、GIF、发布说明
+├── build.sh · VERSION · LICENSE
 └── README.md
 ```
 
-**技术栈**：Swift 5 · AppKit · SwiftUI · CoreGraphics · CoreText · Carbon 全局热键 · Security（Keychain）· URLSession 流式 SSE。无第三方库、无包管理器。
+## 开发与 CI
+
+- 每次 push / PR：macOS 跑逻辑测试 + 通用二进制构建 + 签名校验；Windows 跑提示词一致性检查、91 个单元测试、x64 / ARM64 单文件发布，并用 `PromptEN.exe --selftest` 把每个界面状态渲染成截图存为构件
+- 推送 `v*` 标签：复用同一套构建，生成 SHA256 校验和，自动发布 GitHub Release
+- 改了 Swift 里的提示词或皮肤？运行 `python3 windows/tools/sync_from_macos.py` 同步到 Windows，CI 会检查两边是否一致
 
 ## 已知限制 / Roadmap
 
-- 目前仅支持 macOS 13+（Apple Silicon 已打包；Intel 可源码构建）
-- 未做 Apple 公证（ad-hoc 签名），首次打开需右键 → 打开
-- 开机自启、自定义任意快捷键、Windows 版、更多皮肤 —— 欢迎 PR / Issue
+- 两端都未做商业签名：macOS 首次打开要点「仍要打开」，Windows 可能出现 SmartScreen 提示
+- Windows 语音输入依赖系统听写（需联网）；离线识别引擎在计划中
+- 欢迎 PR / Issue：Linux 版、更多皮肤、更多语音引擎
 
 ## 贡献
 
-欢迎 Issue、PR、Star ⭐！提交 PR 前请确认 `./build.sh` 能通过编译。设计素材（`Assets/make_app_icon.swift`）与截图均可重新生成。
+欢迎 Issue、PR、Star ⭐！提交前请确认 `./Tests/run.sh`、`./build.sh` 和 `dotnet test windows/tests/PromptEN.Core.Tests` 都能通过。
 
 ## License
 
@@ -189,13 +253,21 @@ PromptEN/
 
 ## English
 
-**PromptEN** is a tiny native macOS floating translator built for AI coding agents (Claude Code, OpenAI Codex, Google Gemini). *Think in Chinese, prompt in English.*
+**PromptEN** is a tiny floating translator for AI coding agents (Claude Code, OpenAI Codex, Google Gemini) on **macOS and Windows**. *Think in Chinese, prompt in English.*
 
-- `⌘⇧R` — silently translate your clipboard: Chinese → idiomatic US Silicon Valley engineering English, or English / Japanese / Korean / Russian / French … → Chinese. 20+ languages are auto-detected. Your cursor never leaves the terminal / IDE.
-- `⌘⇧E` — open the Spotlight-style input bar with streaming results; `直译` / structured-enhancement modes; agent-specific prompt rules; `CodeLiteralShield` keeps multi-line code blocks untouched.
-- Works with a local Magpie gateway (auto-discovered on your LAN) or any OpenAI-compatible relay, Gemini, or Claude endpoint. API keys live in the macOS Keychain.
-- 4 skins, zero third-party dependencies, single `swiftc` build, MIT licensed.
+- **Replace in place** — copy the Chinese you just typed in Claude Code, hit the capsule (or `⌘⇧R` / `Ctrl+Alt+R`): the Chinese is deleted and idiomatic US engineering English takes its place. In editors the selection is replaced.
+- **Voice input** — hold right Option (Windows: right Ctrl), speak Chinese, release: the translation is typed into the focused input. Tap for hands-free. Filler words are dropped; your clipboard is restored.
+- 20+ languages auto-detected, agent-specific prompt rules, `CodeLiteralShield` for code blocks, streaming with hedged requests, Magpie LAN gateway / any OpenAI-compatible relay / Gemini / Claude.
+- Keys live in the macOS Keychain / Windows DPAPI. No telemetry. MIT licensed.
 
-```zsh
-./build.sh && open PromptEN.app
-```
+Download: [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) · Videos: [64 s promo](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-1080p.mp4) · [full walkthrough](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4)
+
+## Star History
+
+<a href="https://www.star-history.com/#0xAmoxicillin/PromptEN&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=0xAmoxicillin/PromptEN&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=0xAmoxicillin/PromptEN&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=0xAmoxicillin/PromptEN&type=Date" />
+ </picture>
+</a>
