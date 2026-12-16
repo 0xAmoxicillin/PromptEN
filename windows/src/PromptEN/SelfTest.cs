@@ -79,7 +79,15 @@ internal static class SelfTest
             vm.ActiveTab = PanelTab.Settings;
             await Settle();
             Render(panel, dir, "panel-4-settings", report);
-            if (panel.FindName("SettingsStack") is FrameworkElement stack) RenderElement(stack, dir, "panel-5-settings-full", report);
+            if (panel.FindName("SettingsTab") is System.Windows.Controls.ScrollViewer scroller)
+            {
+                // Whole settings page in one picture: let the scroller grow, render, put it back.
+                var height = scroller.Height;
+                scroller.Height = double.NaN;
+                await Settle();
+                Render(panel, dir, "panel-5-settings-full", report);
+                scroller.Height = height;
+            }
 
             // Non-visual sanity checks that need Windows.
             report.Add($"voice engine idle: {vm.Voice.Current == VoiceInputEngine.Phase.Idle}");
@@ -115,31 +123,26 @@ internal static class SelfTest
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
     }
 
+    /// Renders the whole window (margins, shadow and all) onto a desktop-like backdrop at 2x.
+    /// Rendering the Window itself keeps its own coordinates: no offset from effects or margins.
     private static void Render(Window window, string dir, string name, List<string> report)
     {
-        if (window.Content is FrameworkElement root) RenderElement(root, dir, name, report);
-    }
-
-    private static void RenderElement(FrameworkElement root, string dir, string name, List<string> report)
-    {
-        root.UpdateLayout();
-        if (root.ActualWidth < 1 || root.ActualHeight < 1)
+        window.UpdateLayout();
+        double w = Math.Ceiling(window.ActualWidth), h = Math.Ceiling(window.ActualHeight);
+        if (w < 1 || h < 1)
         {
-            root.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            root.Arrange(new Rect(root.DesiredSize));
-            root.UpdateLayout();
+            report.Add($"{name}: not laid out");
+            return;
         }
-        double w = Math.Ceiling(root.ActualWidth), h = Math.Ceiling(root.ActualHeight);
         const double scale = 2;
-        var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen())
-        {
-            // A desktop-like backdrop, so the transparent margin and the shadow read correctly.
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x2B, 0x2D, 0x36)), null, new Rect(0, 0, w, h));
-            dc.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(0, 0, w, h));
-        }
         var bitmap = new RenderTargetBitmap((int)(w * scale), (int)(h * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-        bitmap.Render(visual);
+        var backdrop = new DrawingVisual();
+        using (var dc = backdrop.RenderOpen())
+        {
+            dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0x3A, 0x3F, 0x52), Color.FromRgb(0x23, 0x25, 0x2E), 90), null, new Rect(0, 0, w, h));
+        }
+        bitmap.Render(backdrop);
+        bitmap.Render(window);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using (var file = File.Create(Path.Combine(dir, name + ".png"))) encoder.Save(file);
