@@ -203,7 +203,9 @@ public partial class App : Application
         Capsule.Hide();
         Vm.IsPanelOpen = true;
         Panel.Show();
-        Panel.Activate();
+        // A click on the capsule never makes PromptEN the foreground app, so Activate() alone may
+        // be refused by focus-stealing prevention: typing would still go to the previous window.
+        if (!Panel.Activate()) InputInjector.ForceForeground(new System.Windows.Interop.WindowInteropHelper(Panel).Handle);
         Panel.FocusInput();
         Vm.Prewarm();
     }

@@ -63,14 +63,7 @@ internal static class InputInjector
         if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return false;
         if (GetForegroundWindow() == hwnd) return true;
         if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
-        if (!SetForegroundWindow(hwnd))
-        {
-            var fgThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
-            var ours = GetCurrentThreadId();
-            AttachThreadInput(ours, fgThread, true);
-            SetForegroundWindow(hwnd);
-            AttachThreadInput(ours, fgThread, false);
-        }
+        ForceForeground(hwnd);
         for (var i = 0; i < 24; i++)
         {
             await Task.Delay(40);
@@ -81,6 +74,23 @@ internal static class InputInjector
             }
         }
         return false;
+    }
+
+    /// SetForegroundWindow, and if Windows refuses (PromptEN is not the foreground app, e.g. after a
+    /// click on the never-activating capsule) the AttachThreadInput dance that makes it accept.
+    public static void ForceForeground(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || GetForegroundWindow() == hwnd || SetForegroundWindow(hwnd)) return;
+        var fgThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        var ours = GetCurrentThreadId();
+        if (fgThread == 0 || fgThread == ours)
+        {
+            SetForegroundWindow(hwnd);
+            return;
+        }
+        AttachThreadInput(ours, fgThread, true);
+        SetForegroundWindow(hwnd);
+        AttachThreadInput(ours, fgThread, false);
     }
 
     /// Puts `text` into the focused input of `target`: Backspace × deleteCount first, then Ctrl+V.
