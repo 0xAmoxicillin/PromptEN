@@ -341,6 +341,9 @@ struct FloatingMainView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onPreferenceChange(PanelControlZonesKey.self) { zones in
+            PanelControlZones.shared.current = zones
+        }
     }
 
     // MARK: - Stage 1: Ultra-Compact Mini Capsule (218 x 38)
@@ -372,6 +375,7 @@ struct FloatingMainView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .panelControl(dragAfter: 6)
             .help("无弹窗秒译剪贴板 (⌘⇧R)：复制文字后点一下自动互译并写回剪贴板")
 
             Rectangle()
@@ -388,6 +392,7 @@ struct FloatingMainView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .panelControl(dragAfter: 6)
             .help("展开输入条 (\(settings.hotkeyPreset.shortBadge))")
 
             Button {
@@ -400,6 +405,7 @@ struct FloatingMainView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .panelControl(dragAfter: 6)
             .help("彻底隐藏到顶部菜单栏（随时点顶部 ⇄ 图标或按快捷键唤出）")
         }
         .frame(height: 38)
@@ -517,6 +523,7 @@ struct FloatingMainView: View {
                     .clipShape(Capsule())
             }
             .menuStyle(.borderlessButton)
+            .panelControl()
             .fixedSize()
             .help("选择源语言（默认自动识别全球任意语言）")
 
@@ -533,6 +540,7 @@ struct FloatingMainView: View {
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
+            .panelControl()
             .help("互换源语言与目标语言；若下方已有译文，直接反向回译")
 
             // Target Language Dropdown Pill (Smart Auto + 20+ Languages + Custom)
@@ -564,6 +572,7 @@ struct FloatingMainView: View {
                     .clipShape(Capsule())
             }
             .menuStyle(.borderlessButton)
+            .panelControl()
             .fixedSize()
             .help("选择目标译文语言（支持中/英/日/韩/俄/法/德/西/越/阿等 20+ 语种及任意自定义语种）")
 
@@ -588,6 +597,7 @@ struct FloatingMainView: View {
                     )
             }
             .buttonStyle(.plain)
+            .panelControl()
             .help("点击切换：\(TranslationMode.precise.title(for: pair)) / \(TranslationMode.structured.title(for: pair))")
 
             if pair.target == .enUS && viewModel.activeTab == .translator {
@@ -610,6 +620,7 @@ struct FloatingMainView: View {
                         .foregroundColor(.white.opacity(0.50))
                 }
                 .menuStyle(.borderlessButton)
+                .panelControl()
                 .fixedSize()
                 .help("针对目标 Agent 微调英文风格")
             }
@@ -669,8 +680,12 @@ struct FloatingMainView: View {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(active ? ObsidianTheme.accentStart.opacity(0.18) : Color.clear)
                 )
+                // The whole key takes the click. With the plain style only the glyph pixels
+                // would, and the minus sign is a 9 x 1 pt target.
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .panelControl()
         .help(tip)
     }
 
@@ -740,6 +755,7 @@ struct FloatingMainView: View {
                                 .clipShape(Circle())
                         }
                         .buttonStyle(.plain)
+                        .panelControl()
                         .help("清空 (Esc)")
                     }
 
@@ -765,6 +781,7 @@ struct FloatingMainView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .panelControl()
                     .help(viewModel.isTranslating ? "停止生成" : "立即翻译 (Enter)")
                 }
                 .padding(.trailing, 11)
@@ -827,6 +844,7 @@ struct FloatingMainView: View {
                                 .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
+                        .panelControl()
                         .disabled(viewModel.translatedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                         Button {
@@ -849,6 +867,7 @@ struct FloatingMainView: View {
                             .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
+                        .panelControl()
                         .disabled(viewModel.translatedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                     .padding(.horizontal, 10)
@@ -913,6 +932,7 @@ struct FloatingMainView: View {
                                     .font(.system(size: 10.5, weight: .semibold))
                                     .foregroundColor(ObsidianTheme.emerald)
                                     .buttonStyle(.plain)
+                                    .panelControl()
 
                                     Button("载入") {
                                         viewModel.sourceText = item.sourceText
@@ -922,6 +942,7 @@ struct FloatingMainView: View {
                                     .font(.system(size: 10.5))
                                     .foregroundColor(ObsidianTheme.accentStart)
                                     .buttonStyle(.plain)
+                                    .panelControl()
                                 }
                                 Text(item.sourceText)
                                     .font(.system(size: 11))
@@ -995,8 +1016,10 @@ struct FloatingMainView: View {
                                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                                         .fill(settings.skin == skin ? Color.white.opacity(0.10) : Color.clear)
                                 )
+                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .panelControl()
                         }
                     }
                 }
@@ -1018,6 +1041,7 @@ struct FloatingMainView: View {
                                 )
                         }
                         .buttonStyle(.plain)
+                        .panelControl()
                     }
                 }
 
@@ -1043,6 +1067,7 @@ struct FloatingMainView: View {
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .panelControl()
 
                     if !viewModel.testResultMessage.isEmpty {
                         Text(viewModel.testResultMessage)
@@ -1059,6 +1084,7 @@ struct FloatingMainView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(ObsidianTheme.emerald)
                     .buttonStyle(.plain)
+                    .panelControl()
                 }
 
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
@@ -1109,6 +1135,7 @@ struct FloatingMainView: View {
                         .font(.system(size: 11))
                         .foregroundColor(.white.opacity(0.5))
                         .buttonStyle(.plain)
+                        .panelControl()
 
                         Spacer()
                     }
@@ -1140,8 +1167,11 @@ struct FloatingMainView: View {
                         Image(systemName: "arrow.clockwise")
                             .font(.system(size: 10.5))
                             .foregroundColor(.white.opacity(0.6))
+                            .frame(width: 20, height: 20)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .panelControl()
                     .help("刷新当前局域网 IP 与端口")
                 }
                 .padding(.horizontal, 9)
@@ -1251,6 +1281,7 @@ struct FloatingMainView: View {
                             )
                     }
                     .buttonStyle(.plain)
+                    .panelControl()
                 }
             }
         }
@@ -1273,4 +1304,48 @@ struct WindowDragGrip: NSViewRepresentable {
         DragGripNSView()
     }
     func updateNSView(_ nsView: DragGripNSView, context: Context) {}
+}
+
+// MARK: - Controls the panel never drags from
+
+/// The frame of a SwiftUI control in the panel content coordinates (top-left origin).
+struct PanelControlZone: Equatable {
+    var rect: CGRect
+    /// nil: a press here never moves the panel. Otherwise the press turns into a panel drag only
+    /// after the pointer travels this far, so the island can still be dragged by its buttons.
+    var dragThreshold: CGFloat?
+}
+
+struct PanelControlZonesKey: PreferenceKey {
+    static let defaultValue: [PanelControlZone] = []
+    static func reduce(value: inout [PanelControlZone], nextValue: () -> [PanelControlZone]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+/// The latest control frames: written by SwiftUI, read by `FloatingTranslatorPanel.sendEvent`.
+final class PanelControlZones: @unchecked Sendable {
+    static let shared = PanelControlZones()
+    private let lock = NSLock()
+    private var zones: [PanelControlZone] = []
+
+    var current: [PanelControlZone] {
+        get { lock.lock(); defer { lock.unlock() }; return zones }
+        set { lock.lock(); zones = newValue; lock.unlock() }
+    }
+}
+
+extension View {
+    /// Marks a SwiftUI control so a press on it is not taken for a panel drag. `dragAfter` lets a
+    /// deliberate drag that starts on the control still move the panel.
+    func panelControl(dragAfter threshold: CGFloat? = nil) -> some View {
+        background(
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: PanelControlZonesKey.self,
+                    value: [PanelControlZone(rect: proxy.frame(in: .global), dragThreshold: threshold)]
+                )
+            }
+        )
+    }
 }

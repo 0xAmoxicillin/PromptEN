@@ -143,6 +143,7 @@ final class APIClient {
         sourceText: String,
         pair: ResolvedLanguagePair,
         settings: AppSettings,
+        bypassCache: Bool = false,
         onThinking: (@Sendable () -> Void)? = nil,
         onChunk: @escaping @Sendable (String) -> Void
     ) async throws -> String {
@@ -167,7 +168,7 @@ final class APIClient {
 
         // 1. 0ms LRU Instant Memory Cache
         let cacheKey = "\(provider.rawValue)|\(model)|\(pair.cacheSignature)|\(mode.rawValue)|\(agent.rawValue)|\(sourceText)"
-        if let cached = await cache.get(cacheKey) {
+        if !bypassCache, let cached = await cache.get(cacheKey) {
             onChunk(cached)
             return cached
         }
@@ -386,7 +387,7 @@ final class APIClient {
                 case .hedgeSkipped:
                     continue
                 case .primaryFailure(let err):
-                    if err is CancellationError {
+                    if err is CancellationError || (err as? URLError)?.code == .cancelled {
                         group.cancelAll()
                         throw err
                     }
@@ -476,6 +477,10 @@ final class APIClient {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            // A cancelled request (stop / superseded / lost hedge) must not retry on the fallback endpoint.
+            if Task.isCancelled || (error as? URLError)?.code == .cancelled {
+                throw CancellationError()
+            }
             if fallbackURL != baseURL && !hasCustomMagpieOverride {
                 return try await streamOpenAIAdaptive(
                     baseURL: fallbackURL,

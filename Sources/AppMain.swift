@@ -13,11 +13,12 @@ final class FloatingTranslatorPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
-    /// Where a press that may turn into a window drag started (screen point, window origin).
-    private var dragStart: (mouse: NSPoint, origin: NSPoint)?
+    /// Where a press that may turn into a window drag started (screen point, window origin), and
+    /// how far the pointer has to travel before that press moves the panel.
+    private var dragStart: (mouse: NSPoint, origin: NSPoint, threshold: CGFloat)?
     private var isDraggingWindow = false
 
-    /// The panel moves itself: a press anywhere but text, AppKit controls and scroll views drags
+    /// The panel moves itself: a press anywhere but text, controls and scroll views drags
     /// the panel once the pointer has travelled a few points, so moving it no longer depends on
     /// hitting the small grip, and a plain click still reaches the SwiftUI button under it.
     /// Moving by hand rather than with `performDrag` also keeps an app activation that lands
@@ -27,13 +28,13 @@ final class FloatingTranslatorPanel: NSPanel {
         case .leftMouseDown:
             isDraggingWindow = false
             dragStart = nil
-            if startsWindowDrag(event) {
-                dragStart = (mouse: NSEvent.mouseLocation, origin: frame.origin)
+            if let threshold = windowDragThreshold(for: event) {
+                dragStart = (mouse: NSEvent.mouseLocation, origin: frame.origin, threshold: threshold)
             }
         case .leftMouseDragged:
             if let start = dragStart {
                 let mouse = NSEvent.mouseLocation
-                if !isDraggingWindow && hypot(mouse.x - start.mouse.x, mouse.y - start.mouse.y) >= 3 {
+                if !isDraggingWindow && hypot(mouse.x - start.mouse.x, mouse.y - start.mouse.y) >= start.threshold {
                     isDraggingWindow = true
                 }
                 if isDraggingWindow {
@@ -69,18 +70,29 @@ final class FloatingTranslatorPanel: NSPanel {
         super.sendEvent(event)
     }
 
-    /// True unless the press lands on text, an AppKit control or inside a scroll view.
-    private func startsWindowDrag(_ event: NSEvent) -> Bool {
-        guard let content = contentView, let root = content.superview else { return false }
+    /// How far a press has to travel before it moves the panel, or nil when it never should:
+    /// presses on text, AppKit controls, scroll views and SwiftUI controls marked `panelControl()`
+    /// (SwiftUI buttons are not NSControls). A slightly shaky click on a button therefore still
+    /// clicks it instead of nudging the panel a few points.
+    private func windowDragThreshold(for event: NSEvent) -> CGFloat? {
+        guard let content = contentView, let root = content.superview else { return nil }
         var view = content.hitTest(root.convert(event.locationInWindow, from: nil))
-        guard view != nil else { return false }
+        guard view != nil else { return nil }
         while let current = view, current !== content {
-            if current is DragGripNSView { return true }
-            if current is NSText || current is NSControl || current is NSScrollView { return false }
+            if current is DragGripNSView { return Self.backgroundDragThreshold }
+            if current is NSText || current is NSControl || current is NSScrollView { return nil }
             view = current.superview
         }
-        return true
+        var point = content.convert(event.locationInWindow, from: nil)
+        if !content.isFlipped { point.y = content.bounds.height - point.y }
+        let hits = PanelControlZones.shared.current.filter { $0.rect.contains(point) }
+        if let zone = hits.min(by: { $0.rect.width * $0.rect.height < $1.rect.width * $1.rect.height }) {
+            return zone.dragThreshold
+        }
+        return Self.backgroundDragThreshold
     }
+
+    private static let backgroundDragThreshold: CGFloat = 3
 
     init(contentRect: NSRect) {
         super.init(

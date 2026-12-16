@@ -13,6 +13,24 @@ enum CapsuleFlashState: Equatable {
     case error(String)
 }
 
+/// Mirrors the partial output of a speculative typing pre-flight into the UI, so pressing Enter while
+/// it is still streaming shows its tokens at once instead of a blank wait until the request finishes.
+@MainActor
+final class PreFlightStream {
+    private(set) var latest = ""
+    private var sink: ((String) -> Void)?
+
+    func push(_ partial: String) {
+        latest = partial
+        sink?(partial)
+    }
+
+    func attach(_ newSink: @escaping (String) -> Void) {
+        sink = newSink
+        if !latest.isEmpty { newSink(latest) }
+    }
+}
+
 @MainActor
 final class TranslatorViewModel: ObservableObject {
     @Published var surfaceMode: UISurfaceMode = .miniCapsule {
@@ -68,7 +86,12 @@ final class TranslatorViewModel: ObservableObject {
     private var capsuleResetTask: Task<Void, Never>?
     private var toastResetTask: Task<Void, Never>?
     private var preFlightDebounceTask: Task<Void, Never>?
-    private var activePreFlight: (signature: String, task: Task<String, Error>)?
+    private var activePreFlight: (signature: String, task: Task<String, Error>, stream: PreFlightStream)?
+    /// Bumped by every new request, stop and clear. Callbacks of an older request compare against it and
+    /// never touch the UI, so a superseded request can no longer flash 已取消 / 请求失败 over a newer one.
+    private var translationGeneration = 0
+    /// Signature of the request that is streaming right now; pressing Enter again for it is a no-op.
+    private var inFlightSignature: String?
     private var lastOwnClipboardString: String?
 
     private static let historyDefaultsKey = "translationHistoryV1"
@@ -181,16 +204,19 @@ final class TranslatorViewModel: ObservableObject {
             guard latest == trimmed else { return }
 
             self.activePreFlight?.task.cancel()
+            let stream = PreFlightStream()
             let bgTask = Task<String, Error> {
                 try await APIClient.shared.streamTranslate(
                     sourceText: trimmed,
                     pair: pair,
                     settings: settings,
                     onThinking: nil,
-                    onChunk: { _ in }
+                    onChunk: { partial in
+                        Task { @MainActor in stream.push(partial) }
+                    }
                 )
             }
-            self.activePreFlight = (sig, bgTask)
+            self.activePreFlight = (sig, bgTask, stream)
         }
     }
 
@@ -235,6 +261,15 @@ final class TranslatorViewModel: ObservableObject {
         lastResolvedPair = pair
         let reqSig = makeSignature(text: text, pair: pair, settings: settings)
 
+        // Enter / click again while this very request is still streaming: let it finish.
+        // (Before, that cancelled the in-flight request and the UI flashed 已取消.)
+        if isTranslating, inFlightSignature == reqSig {
+            return
+        }
+        translationGeneration &+= 1
+        let generation = translationGeneration
+        inFlightSignature = reqSig
+
         preFlightDebounceTask?.cancel()
         currentTask?.cancel()
         capsuleResetTask?.cancel()
@@ -246,7 +281,7 @@ final class TranslatorViewModel: ObservableObject {
         capsuleState = .working("\(pair.badge)...")
 
         let startTime = Date()
-        let reusablePreFlight = (activePreFlight?.signature == reqSig) ? activePreFlight?.task : nil
+        let reusablePreFlight = (activePreFlight?.signature == reqSig) ? activePreFlight : nil
         if reusablePreFlight == nil {
             activePreFlight?.task.cancel()
             activePreFlight = nil
@@ -259,7 +294,7 @@ final class TranslatorViewModel: ObservableObject {
                 settings: settings,
                 onThinking: {
                     Task { @MainActor in
-                        if self.translatedText.isEmpty && self.isTranslating {
+                        if generation == self.translationGeneration && self.translatedText.isEmpty && self.isTranslating {
                             self.statusMessage = "⚡ 极速推理 (\(pair.badge))..."
                             self.capsuleState = .working("推理中...")
                         }
@@ -267,6 +302,7 @@ final class TranslatorViewModel: ObservableObject {
                 }
             ) { partial in
                 Task { @MainActor in
+                    guard generation == self.translationGeneration, self.isTranslating else { return }
                     self.statusMessage = "⚡ 输出\(pair.targetNoun)..."
                     self.capsuleState = .working("输出中...")
                     self.translatedText = partial
@@ -277,16 +313,20 @@ final class TranslatorViewModel: ObservableObject {
         currentTask = Task {
             do {
                 var finalResult: String
-                if let preTask = reusablePreFlight {
+                if let pre = reusablePreFlight {
+                    // Mirror the speculative stream into the UI so tokens it already produced show at once.
+                    pre.stream.attach { partial in
+                        guard generation == self.translationGeneration, self.isTranslating else { return }
+                        self.showStreamingPartial(partial, pair: pair)
+                    }
                     do {
-                        finalResult = try await preTask.value
-                        self.activePreFlight = nil
-                    } catch is CancellationError {
-                        throw CancellationError()
+                        finalResult = try await pre.task.value
+                        if self.activePreFlight?.signature == reqSig { self.activePreFlight = nil }
                     } catch {
-                        // Speculative preflight failed: drop it (never cache a failed task)
-                        // and retry once through the normal streaming path.
-                        self.activePreFlight = nil
+                        // Speculative preflight failed or was cancelled: drop it (never cache a failed task)
+                        // and, unless this request itself was cancelled, retry once on the normal path.
+                        if self.activePreFlight?.signature == reqSig { self.activePreFlight = nil }
+                        try Task.checkCancellation()
                         finalResult = try await streamCall()
                     }
                 } else {
@@ -294,6 +334,8 @@ final class TranslatorViewModel: ObservableObject {
                 }
 
                 try Task.checkCancellation()
+                guard generation == self.translationGeneration else { return }
+                self.inFlightSignature = nil
                 self.translatedText = finalResult
                 self.isTranslating = false
 
@@ -320,18 +362,28 @@ final class TranslatorViewModel: ObservableObject {
                     self.statusMessage = "\(pair.badge) · \(elapsed)"
                     self.flashCapsule(.success("✓ 转换完成"), duration: 2.2)
                 }
-            } catch is CancellationError {
-                self.isTranslating = false
-                self.statusMessage = "已取消"
-                self.capsuleState = .idle
             } catch {
+                // A newer request (or stop / clear) already owns the UI: stay silent.
+                guard generation == self.translationGeneration else { return }
+                self.inFlightSignature = nil
                 self.isTranslating = false
-                self.isStatusError = true
-                self.statusMessage = error.localizedDescription
-                self.flashCapsule(.error("请求失败"), duration: 2.6)
-                self.notifySizeChange()
+                if error is CancellationError || (error as? URLError)?.code == .cancelled {
+                    self.statusMessage = "已取消"
+                    self.capsuleState = .idle
+                } else {
+                    self.isStatusError = true
+                    self.statusMessage = error.localizedDescription
+                    self.flashCapsule(.error("请求失败"), duration: 2.6)
+                    self.notifySizeChange()
+                }
             }
         }
+    }
+
+    private func showStreamingPartial(_ partial: String, pair: ResolvedLanguagePair) {
+        statusMessage = "⚡ 输出\(pair.targetNoun)..."
+        capsuleState = .working("输出中...")
+        translatedText = partial
     }
 
     private func flashCapsule(_ state: CapsuleFlashState, duration: Double) {
@@ -403,6 +455,8 @@ final class TranslatorViewModel: ObservableObject {
     }
 
     func stopTranslation() {
+        translationGeneration &+= 1
+        inFlightSignature = nil
         currentTask?.cancel()
         currentTask = nil
         activePreFlight?.task.cancel()
@@ -461,6 +515,8 @@ final class TranslatorViewModel: ObservableObject {
     }
 
     func clearAll() {
+        translationGeneration &+= 1
+        inFlightSignature = nil
         currentTask?.cancel()
         activePreFlight?.task.cancel()
         activePreFlight = nil
@@ -496,7 +552,8 @@ final class TranslatorViewModel: ObservableObject {
                 let output = try await APIClient.shared.streamTranslate(
                     sourceText: sample,
                     pair: pair,
-                    settings: settings
+                    settings: settings,
+                    bypassCache: true
                 ) { _ in }
                 let ms = Int(Date().timeIntervalSince(start) * 1000)
                 self.isTestingConnection = false
