@@ -64,6 +64,7 @@ internal sealed class ForegroundTracker : IDisposable
     public IntPtr Window { get; private set; }
     public uint ProcessId { get; private set; }
     public string? ProcessName { get; private set; }
+    public string? ProcessPath { get; private set; }
 
     public ForegroundTracker()
     {
@@ -81,6 +82,7 @@ internal sealed class ForegroundTracker : IDisposable
         Window = hwnd;
         ProcessId = pid;
         ProcessName = NameOf(pid);
+        ProcessPath = PathOf(pid);
     }
 
     public static string? NameOf(uint pid)
@@ -91,6 +93,20 @@ internal sealed class ForegroundTracker : IDisposable
             return process.ProcessName;
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    /// Full path of the process executable (null when Windows will not tell us, e.g. elevated apps).
+    public static string? PathOf(uint pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById((int)pid);
+            return process.MainModule?.FileName;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
         {
             return null;
         }

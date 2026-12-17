@@ -104,7 +104,7 @@ struct VoiceAndReplaceSettingsSection: View {
             }
             Toggle("🎙 说完先翻译成目标语言再输入（关闭＝直接输入原话）", isOn: $settings.voiceTranslateBeforeInsert)
                 .font(.system(size: 11.5))
-            Toggle("✂️ 秒译后自动替换原文（终端里先删掉中文再粘贴）", isOn: $settings.replaceOriginalOnQuickTranslate)
+            Toggle("✂️ 秒译后自动替换原文（终端、编辑器和其他软件都生效）", isOn: $settings.replaceOriginalOnQuickTranslate)
                 .font(.system(size: 11.5))
             Toggle("「切回粘贴」直接粘贴进原来的输入框", isOn: $settings.autoPasteOnReturn)
                 .font(.system(size: 11.5))

@@ -39,6 +39,24 @@ public class ReplaceAndMagpieTests
     }
 
     [Fact]
+    public void RecognisesVsCodeForksByTheirInstallFolder()
+    {
+        var dir = Directory.CreateTempSubdirectory("vscode").FullName;
+        try
+        {
+            var other = Directory.CreateDirectory(Path.Combine(dir, "plain")).FullName;
+            Directory.CreateDirectory(Path.Combine(dir, "resources", "app", "out", "vs", "workbench"));
+            Assert.True(ReplaceLogic.IsCodeEditor("Trae CN", Path.Combine(dir, "Trae CN.exe")));
+            Assert.False(ReplaceLogic.IsCodeEditor("notepad", Path.Combine(other, "notepad.exe")));
+            Assert.False(ReplaceLogic.IsCodeEditor("notepad", null));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void TextAlreadyInTheTargetIsNeverReplaced()
     {
         var pair = new ResolvedLanguagePair(AppLanguage.ZhHans, AppLanguage.EnUS, "");

@@ -58,23 +58,31 @@ enum ReplaceLogic {
     static let terminalBundleIDs: Set<String> = [
         "com.apple.Terminal", "com.googlecode.iterm2", "dev.warp.Warp-Stable", "dev.warp.Warp",
         "dev.warp.Warp-Preview", "com.mitchellh.ghostty", "net.kovidgoyal.kitty", "org.alacritty",
-        "io.alacritty", "com.github.wez.wezterm", "co.zeit.hyper", "org.tabby", "com.raphaelamorim.rio"
+        "io.alacritty", "com.github.wez.wezterm", "co.zeit.hyper", "org.tabby", "com.raphaelamorim.rio",
+        "com.termius-dmg.mac"
     ]
 
     /// Editors with a built-in terminal (where Claude Code / Codex often run).
     static let codeEditorBundleIDs: Set<String> = [
         "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92",
-        "com.exafunction.windsurf", "com.vscodium", "dev.zed.Zed"
+        "com.exafunction.windsurf", "com.vscodium", "dev.zed.Zed", "cn.trae.app", "cn.trae.solo.app",
+        "dev.kiro.desktop", "com.qoder.ide", "com.google.antigravity-ide", "com.google.antigravity",
+        "com.tencent.codebuddycn"
     ]
+
+    /// Every VS Code fork (Cursor, Trae, Kiro, Qoder, Antigravity, CodeBuddy …) keeps the workbench
+    /// here inside its app bundle, so forks missing from the list above are still recognised.
+    static let vsCodeWorkbenchPath = "Contents/Resources/app/out/vs/workbench"
 
     static func isTerminal(bundleID: String?) -> Bool {
         guard let bundleID else { return false }
         return terminalBundleIDs.contains(bundleID)
     }
 
-    static func isCodeEditor(bundleID: String?) -> Bool {
-        guard let bundleID else { return false }
-        return codeEditorBundleIDs.contains(bundleID)
+    static func isCodeEditor(bundleID: String?, bundleURL: URL? = nil) -> Bool {
+        if let bundleID, codeEditorBundleIDs.contains(bundleID) { return true }
+        guard let bundleURL else { return false }
+        return FileManager.default.fileExists(atPath: bundleURL.appendingPathComponent(vsCodeWorkbenchPath).path)
     }
 
     /// Characters to erase in a terminal input. Counting what was copied over-counts box padding and
@@ -209,14 +217,24 @@ enum TextInjector {
         if ReplaceLogic.isTerminal(bundleID: bundleID) {
             return copiedInside ? .deleteThenPaste(ReplaceLogic.deleteCount(for: original)) : .pasteAtCaret
         }
-        let isEditor = ReplaceLogic.isCodeEditor(bundleID: bundleID)
-        if isEditor { enableElectronAccessibility(pid: app.processIdentifier) }
-        guard let element = focusedElement(pid: app.processIdentifier) else { return .copyOnly }
+        let isEditor = ReplaceLogic.isCodeEditor(bundleID: bundleID, bundleURL: app.bundleURL)
+        // Electron apps (the VS Code family, Claude, Cherry Studio …) only build their accessibility
+        // tree when an assistive client asks for it. Without this their input is invisible to us.
+        enableElectronAccessibility(pid: app.processIdentifier)
+        guard let element = focusedElement(pid: app.processIdentifier) else {
+            // Nothing readable through Accessibility. The user has just copied inside this app, so the
+            // original is normally still selected: a plain ⌘V replaces it and never deletes anything.
+            return copiedInside ? .pasteAtCaret : .copyOnly
+        }
         if isEditor, looksLikeTerminal(element) {
             return copiedInside ? .deleteThenPaste(ReplaceLogic.deleteCount(for: original)) : .pasteAtCaret
         }
         let target = ReplaceLogic.normalized(original)
         guard !target.isEmpty else { return .copyOnly }
+        guard stringAttribute(element, kAXValueAttribute as String) != nil else {
+            // The focused control does not expose its text (custom UI, web view, canvas): best effort.
+            return copiedInside ? .pasteAtCaret : .copyOnly
+        }
         if let selected = stringAttribute(element, kAXSelectedTextAttribute as String),
            ReplaceLogic.normalized(selected) == target {
             return .pasteOverSelection

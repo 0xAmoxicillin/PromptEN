@@ -176,7 +176,7 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 3. 点一下胶囊上的 **「秒译 → 英语」**，或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）
 4. 胶囊变绿 `✓ 已替换为英语`：中文已经被删掉，地道英文就在原处，直接回车发送
 
-在编辑器、浏览器输入框里同样适用（替换选中的原文）。复制 Agent 的英文回复再秒译，则得到中文译文（放在剪贴板，不会动你的输入框）。
+在编辑器、浏览器输入框和其他软件里同样适用：终端与 VS Code 系编辑器（VS Code / Cursor / Windsurf / Trae / Kiro / Qoder / Antigravity / CodeBuddy…）先删掉原文再粘贴，其他软件则直接替换选中的原文（读不到输入框的应用会尽力粘贴替换）。不想让它改动原文，可以在 **设置 › 语音输入 · 自动替换** 里关掉「秒译后自动替换原文」。复制 Agent 的英文回复再秒译，则得到中文译文（放在剪贴板，不会动你的输入框）。
 
 ### 🎙 语音输入
 

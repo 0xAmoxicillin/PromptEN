@@ -279,7 +279,8 @@ final class TranslatorViewModel: ObservableObject {
             let app = FrontmostAppTracker.shared.currentApp
             let copiedInside = FrontmostAppTracker.shared.clipboardWasCopied(inside: app)
             let bundleID = app?.bundleIdentifier
-            if copiedInside && (ReplaceLogic.isTerminal(bundleID: bundleID) || ReplaceLogic.isCodeEditor(bundleID: bundleID)) {
+            let isEditor = ReplaceLogic.isCodeEditor(bundleID: bundleID, bundleURL: app?.bundleURL)
+            if copiedInside && (ReplaceLogic.isTerminal(bundleID: bundleID) || isEditor) {
                 let cleaned = ReplaceLogic.cleanTerminalSelection(clip)
                 if !cleaned.isEmpty { text = cleaned }
             }

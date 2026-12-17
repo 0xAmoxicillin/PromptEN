@@ -14,7 +14,7 @@ public enum PanelTab { Translator, History, Settings }
 public enum CapsuleMood { Idle, Working, Success, Error, Listening }
 
 /// Where a finished translation goes besides the panel (macOS `TranslationDelivery`).
-internal sealed record Delivery(Delivery.Kinds Kind, string Original = "", IntPtr Window = default, string? ProcessName = null, bool CopiedInside = false)
+internal sealed record Delivery(Delivery.Kinds Kind, string Original = "", IntPtr Window = default, string? ProcessName = null, bool CopiedInside = false, bool IsEditor = false)
 {
     public enum Kinds { Standard, ReplaceInPlace, Insert }
 
@@ -180,12 +180,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             var process = _foreground.ProcessName;
             var copiedInside = _clipboard.WasCopiedInside(_foreground.ProcessId);
-            if (copiedInside && (ReplaceLogic.IsTerminal(process) || ReplaceLogic.IsCodeEditor(process)))
+            var isEditor = ReplaceLogic.IsCodeEditor(process, _foreground.ProcessPath);
+            if (copiedInside && (ReplaceLogic.IsTerminal(process) || isEditor))
             {
                 var cleaned = ReplaceLogic.CleanTerminalSelection(clip);
                 if (cleaned.Length > 0) text = cleaned;
             }
-            delivery = new Delivery(Delivery.Kinds.ReplaceInPlace, clip, _foreground.Window, process, copiedInside);
+            delivery = new Delivery(Delivery.Kinds.ReplaceInPlace, clip, _foreground.Window, process, copiedInside, isEditor);
         }
         SourceText = text;
         TranslateInternal(text, null, keepInCapsule, delivery);
@@ -400,7 +401,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var alreadyTarget = ReplaceLogic.IsAlreadyInTarget(delivery.Original, pair);
         var wantsReplace = Settings.ReplaceOriginalOnQuickTranslate && !pair.IsToChinese && !alreadyTarget;
         var plan = wantsReplace
-            ? await UiaProbe.PlanAsync(delivery.Original, delivery.ProcessName, delivery.CopiedInside)
+            ? await UiaProbe.PlanAsync(delivery.Original, delivery.ProcessName, delivery.CopiedInside, delivery.IsEditor)
             : ReplacePlan.CopyOnly;
         switch (plan)
         {

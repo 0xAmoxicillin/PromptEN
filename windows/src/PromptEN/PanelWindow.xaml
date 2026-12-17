@@ -230,7 +230,7 @@
                           SelectedValue="{Binding Settings.VoiceLocale}" />
               </Grid>
               <CheckBox Content="🎙 说完先翻译成目标语言再输入（关闭＝直接输入原话）" IsChecked="{Binding Settings.VoiceTranslateBeforeInsert}" />
-              <CheckBox Content="✂️ 秒译后自动替换原文（终端里先删掉中文再粘贴）" IsChecked="{Binding Settings.ReplaceOriginalOnQuickTranslate}" />
+              <CheckBox Content="✂️ 秒译后自动替换原文（终端、编辑器和其他软件都生效）" IsChecked="{Binding Settings.ReplaceOriginalOnQuickTranslate}" />
               <CheckBox Content="「切回粘贴」直接粘贴进原来的输入框" IsChecked="{Binding Settings.AutoPasteOnReturn}" />
               <TextBlock FontSize="10.5" TextWrapping="Wrap" Foreground="#80FFFFFF" Margin="0,4,0,0"
                          Text="语音用的是 Windows 听写：请在 设置 › 隐私和安全性 › 语音 中打开「联机语音识别」，并在 语言 › 中文(简体) 里装好语音识别。" />

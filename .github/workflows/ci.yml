@@ -27,6 +27,9 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history: build.sh numbers the build (CFBundleVersion) with the commit count.
+          fetch-depth: 0
 
       - name: Toolchain
         run: |

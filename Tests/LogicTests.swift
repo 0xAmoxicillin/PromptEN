@@ -64,6 +64,13 @@ struct LogicTests {
         check(ReplaceLogic.isTerminal(bundleID: "com.googlecode.iterm2"), "iTerm2 is a terminal")
         check(!ReplaceLogic.isTerminal(bundleID: "com.apple.TextEdit"), "TextEdit is not")
         check(ReplaceLogic.isCodeEditor(bundleID: "com.todesktop.230313mzl4w4u92"), "Cursor is an editor")
+        check(ReplaceLogic.isCodeEditor(bundleID: "cn.trae.app"), "Trae is an editor")
+        check(ReplaceLogic.isTerminal(bundleID: "com.termius-dmg.mac"), "Termius is a terminal")
+        let fork = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Fork-\(UUID().uuidString).app")
+        try? FileManager.default.createDirectory(at: fork.appendingPathComponent(ReplaceLogic.vsCodeWorkbenchPath), withIntermediateDirectories: true)
+        check(ReplaceLogic.isCodeEditor(bundleID: "com.example.unknownfork", bundleURL: fork), "a VS Code fork is recognised by its bundle")
+        check(!ReplaceLogic.isCodeEditor(bundleID: "com.example.chat", bundleURL: fork.appendingPathComponent("missing")), "a plain app bundle is not an editor")
+        try? FileManager.default.removeItem(at: fork)
         let pair = ResolvedLanguagePair(detectedSource: .zhHans, target: .enUS, customLanguageName: "")
         check(LanguageDetector.detectLanguage(of: "Race conditions only show up under load.") == pair.target, "English copy counts as already-target")
     }

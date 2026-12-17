@@ -27,12 +27,30 @@ public static class ReplaceLogic
     /// Editors with a built-in terminal, where Claude Code / Codex often run.
     public static readonly HashSet<string> CodeEditorProcesses = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Code", "Code - Insiders", "Cursor", "Windsurf", "VSCodium", "Zed", "Trae", "Kiro",
+        "Code", "Code - Insiders", "Cursor", "Windsurf", "VSCodium", "Zed", "Trae", "Trae CN", "Kiro",
+        "Qoder", "Antigravity", "Antigravity IDE", "CodeBuddy", "CodeBuddy CN",
     };
 
     public static bool IsTerminal(string? processName) => processName is not null && TerminalProcesses.Contains(processName);
 
     public static bool IsCodeEditor(string? processName) => processName is not null && CodeEditorProcesses.Contains(processName);
+
+    /// Every VS Code fork (Cursor, Trae, Kiro, Qoder, Antigravity, CodeBuddy …) keeps the workbench here
+    /// next to its executable, so forks missing from the list above are still recognised as editors.
+    public static bool IsCodeEditor(string? processName, string? processPath)
+    {
+        if (IsCodeEditor(processName)) return true;
+        if (string.IsNullOrEmpty(processPath)) return false;
+        try
+        {
+            var dir = Path.GetDirectoryName(processPath);
+            return !string.IsNullOrEmpty(dir) && Directory.Exists(Path.Combine(dir!, "resources", "app", "out", "vs", "workbench"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
 
     /// Characters to erase in a terminal input (grapheme clusters, like Backspace counts them).
     /// Over-counting box padding or soft-wrap breaks is harmless: extra Backspaces at the start of an
