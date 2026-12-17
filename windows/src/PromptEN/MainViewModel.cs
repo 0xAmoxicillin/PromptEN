@@ -667,6 +667,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ActiveTab = PanelTab.Translator;
     }
 
+    public void DeleteHistoryItem(TranslationHistoryItem item) => History.Remove(item.Id);
+
     public async void TestConnection()
     {
         if (!Settings.IsConfigured)

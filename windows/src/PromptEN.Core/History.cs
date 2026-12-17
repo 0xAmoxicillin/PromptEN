@@ -49,6 +49,13 @@ public sealed class HistoryStore
         Changed?.Invoke();
     }
 
+    public void Remove(Guid id)
+    {
+        if (_items.RemoveAll(item => item.Id == id) == 0) return;
+        Persist();
+        Changed?.Invoke();
+    }
+
     private void Persist()
     {
         if (_path is null) return;

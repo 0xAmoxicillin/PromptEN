@@ -39,6 +39,7 @@ enum VoiceInputError: Error, Equatable {
     case noMicrophone
     case recognizerUnavailable
     case nothingHeard
+    case noSoundHeard
     case engineFailed(String)
 
     /// Short enough for the capsule.
@@ -50,6 +51,7 @@ enum VoiceInputError: Error, Equatable {
         case .noMicrophone: return "没有可用麦克风"
         case .recognizerUnavailable: return "识别暂不可用"
         case .nothingHeard: return "没听清，再说一次"
+        case .noSoundHeard: return "没听到声音"
         case .engineFailed: return "录音启动失败"
         }
     }
@@ -62,6 +64,7 @@ enum VoiceInputError: Error, Equatable {
         case .noMicrophone: return "没有检测到麦克风，请连接耳机或外接麦克风。"
         case .recognizerUnavailable: return "当前语言的语音识别暂不可用：检查网络，或在 系统设置 › 键盘 › 听写 中下载该语言。"
         case .nothingHeard: return "没有识别到语音，靠近麦克风再说一次。"
+        case .noSoundHeard: return "麦克风没有收到声音：检查 系统设置 › 声音 › 输入 是否选对了麦克风，并确认它没有静音。"
         case .engineFailed(let why): return "录音启动失败：\(why)"
         }
     }
@@ -124,6 +127,15 @@ final class VoiceInputEngine {
     private var session = 0
     /// Debug hook: PROMPTEN_FAKE_TRANSCRIPT plays a transcript as live results, no microphone.
     private var simulated = false
+    private var lastSoundAt = Date()
+    private var peakLevel: Float = 0
+    private var lastLogAt = Date.distantPast
+    private var stopRequested = false
+    /// The on-device recogniser starts its transcription over after a long stretch of speech (seen at
+    /// ~37 s and again at ~63 s in one session). Earlier segments are kept here so a long dictation
+    /// does not lose its beginning when a fresh partial arrives; `transcript` is always both joined.
+    private var committedTranscript = ""
+    private var partialTranscript = ""
 
     /// Biases recognition towards the English terms people drop into Chinese prompts.
     static let vocabulary = [
@@ -143,8 +155,14 @@ final class VoiceInputEngine {
         let id = session
         phase = .starting
         transcript = ""
+        committedTranscript = ""
+        partialTranscript = ""
         self.autoStopOnSilence = autoStopOnSilence
         self.completion = completion
+        stopRequested = false
+        peakLevel = 0
+        lastSoundAt = Date()
+        lastLogAt = Date.distantPast
         DebugLog.log("voice start handsFree=\(autoStopOnSilence) locale=\(locale.rawValue)")
         if let fake = ProcessInfo.processInfo.environment["PROMPTEN_FAKE_TRANSCRIPT"], !fake.isEmpty {
             simulate(fake, session: id)
@@ -173,11 +191,13 @@ final class VoiceInputEngine {
 
     /// Ends capture and delivers what was recognised (waits up to 1.6 s for the final result).
     func stop() {
+        DebugLog.log("voice stop phase=\(phase) chars=\(transcript.count) elapsed=\(String(format: "%.1f", Date().timeIntervalSince(startedAt)))")
         switch phase {
         case .idle, .finishing:
             return
         case .starting:
-            fail(.nothingHeard, session: session)
+            // Key released before the microphone was running: finish as soon as it is.
+            stopRequested = true
         case .listening:
             phase = .finishing
             if simulated {
@@ -188,7 +208,8 @@ final class VoiceInputEngine {
             request?.endAudio()
             let id = session
             finishDeadline = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 1_600_000_000)
+                // On-device recognition can take a moment to hand back its final result after endAudio.
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
                 guard !Task.isCancelled else { return }
                 self.finish(session: id)
             }
@@ -239,7 +260,8 @@ final class VoiceInputEngine {
         request.taskHint = .dictation
         request.addsPunctuation = true
         request.contextualStrings = Self.vocabulary
-        if recognizer.supportsOnDeviceRecognition {
+        let onDevice = recognizer.supportsOnDeviceRecognition
+        if onDevice {
             request.requiresOnDeviceRecognition = true
         }
 
@@ -247,10 +269,19 @@ final class VoiceInputEngine {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.channelCount > 0, format.sampleRate > 0 else { throw VoiceInputError.noMicrophone }
+        DebugLog.log("voice begin sr=\(Int(format.sampleRate)) ch=\(format.channelCount) common=\(format.commonFormat.rawValue) interleaved=\(format.isInterleaved) onDevice=\(onDevice)")
         let meter = LevelMeter { [weak self] level in
-            Task { @MainActor in self?.onLevel?(level) }
+            Task { @MainActor in
+                guard let self else { return }
+                self.onLevel?(level)
+                self.peakLevel = max(self.peakLevel, level)
+                if level > 0.2 { self.lastSoundAt = Date() } // speech-level sound on the microphone
+            }
         }
-        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.makeTap(request: request, meter: meter))
+        // Dev hook: PROMPTEN_VOICE_DUMP=/path/file.caf writes what the microphone actually captured.
+        let dumpPath = ProcessInfo.processInfo.environment["PROMPTEN_VOICE_DUMP"] ?? ""
+        let dump = dumpPath.isEmpty ? nil : try? AVAudioFile(forWriting: URL(fileURLWithPath: dumpPath), settings: format.settings)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.makeTap(request: request, meter: meter, dump: dump))
         engine.prepare()
         do {
             try engine.start()
@@ -264,6 +295,8 @@ final class VoiceInputEngine {
         self.engine = engine
         startedAt = Date()
         lastChangeAt = startedAt
+        lastSoundAt = startedAt
+        peakLevel = 0
         phase = .listening
         task = recognizer.recognitionTask(with: request, resultHandler: Self.makeResultHandler { [weak self] text, isFinal, code, domain in
             Task { @MainActor in
@@ -271,13 +304,15 @@ final class VoiceInputEngine {
             }
         })
         startWatchdog(session: id)
+        if stopRequested { stopRequested = false; stop() }
     }
 
     /// Built outside the main actor: the tap runs on the realtime audio thread.
-    nonisolated private static func makeTap(request: SFSpeechAudioBufferRecognitionRequest, meter: LevelMeter) -> AVAudioNodeTapBlock {
+    nonisolated private static func makeTap(request: SFSpeechAudioBufferRecognitionRequest, meter: LevelMeter, dump: AVAudioFile?) -> AVAudioNodeTapBlock {
         return { buffer, _ in
             request.append(buffer)
             meter.consume(buffer)
+            if let dump { try? dump.write(from: buffer) }
         }
     }
 
@@ -312,10 +347,16 @@ final class VoiceInputEngine {
 
     private func handle(text: String?, isFinal: Bool, errorCode: Int?, errorDomain: String?, session id: Int) {
         guard id == session, phase == .listening || phase == .finishing else { return }
-        if let text, !text.isEmpty, text != transcript {
-            transcript = text
+        DebugLog.log("voice result chars=\(text?.count ?? 0) final=\(isFinal) err=\(errorCode.map(String.init) ?? "-")/\(errorDomain ?? "-")")
+        if let text, !text.isEmpty, text != partialTranscript {
+            if !partialTranscript.isEmpty, Self.isFreshSegment(previous: partialTranscript, next: text) {
+                committedTranscript = Self.joinSegments(committedTranscript, partialTranscript)
+                DebugLog.log("voice segment committed: \(committedTranscript.count) chars kept, fresh segment starts with \(text.count)")
+            }
+            partialTranscript = text
+            transcript = committedTranscript + partialTranscript
             lastChangeAt = Date()
-            onPartial?(text)
+            onPartial?(transcript)
         }
         if isFinal {
             finish(session: id)
@@ -329,6 +370,19 @@ final class VoiceInputEngine {
         }
     }
 
+    /// A fresh partial that is far shorter than the previous one means the recogniser restarted its
+    /// transcription rather than revising a few words of the same segment.
+    private static func isFreshSegment(previous: String, next: String) -> Bool {
+        next.count < previous.count && previous.count > 12 && next.count * 2 < previous.count
+    }
+
+    /// Chinese segments join directly; ASCII words get a space between them.
+    private static func joinSegments(_ a: String, _ b: String) -> String {
+        guard !a.isEmpty else { return b }
+        guard let last = a.last, let first = b.first else { return a + b }
+        return last.isASCII && first.isASCII ? a + " " + b : a + b
+    }
+
     private func startWatchdog(session id: Int) {
         watchdog?.cancel()
         watchdog = Task { @MainActor [weak self] in
@@ -336,14 +390,21 @@ final class VoiceInputEngine {
                 try? await Task.sleep(nanoseconds: 250_000_000)
                 guard let self, !Task.isCancelled, id == self.session, self.phase == .listening else { return }
                 let now = Date()
-                if now.timeIntervalSince(self.startedAt) > 120 {
+                let elapsed = now.timeIntervalSince(self.startedAt)
+                if now.timeIntervalSince(self.lastLogAt) >= 1.0 {
+                    self.lastLogAt = now
+                    DebugLog.log("voice t=\(Int(elapsed))s peak=\(Int(self.peakLevel * 100)) quiet=\(String(format: "%.1f", now.timeIntervalSince(self.lastSoundAt))) chars=\(self.transcript.count)")
+                }
+                if elapsed > 120 {
+                    DebugLog.log("voice watchdog: 120s cap")
                     self.stop()
                     return
                 }
                 guard self.autoStopOnSilence else { continue }
-                if self.transcript.isEmpty {
-                    if now.timeIntervalSince(self.startedAt) > 8 { self.stop(); return }
-                } else if now.timeIntervalSince(self.lastChangeAt) > 2.4 {
+                // Hands-free mode: stop once no new text has arrived for 10 s (counted from the start if
+                // nothing was recognised yet). A short pause between sentences must not cut the speaker off.
+                if now.timeIntervalSince(self.lastChangeAt) > 10 {
+                    DebugLog.log("voice watchdog: no new text for 10s (chars=\(self.transcript.count))")
                     self.stop()
                     return
                 }
@@ -354,10 +415,15 @@ final class VoiceInputEngine {
     private func finish(session id: Int) {
         guard id == session, phase != .idle else { return }
         let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        DebugLog.log("voice final chars=\(text.count)")
+        DebugLog.log("voice final chars=\(text.count) peak=\(Int(peakLevel * 100))")
         let done = completion
+        let silence = peakLevel < 0.08
         teardown()
-        done?(text.isEmpty ? .failure(.nothingHeard) : .success(text))
+        if !text.isEmpty {
+            done?(.success(text))
+        } else {
+            done?(.failure(silence ? .noSoundHeard : .nothingHeard))
+        }
     }
 
     private func fail(_ error: VoiceInputError, session id: Int) {
@@ -388,8 +454,125 @@ final class VoiceInputEngine {
         recognizer = nil
         completion = nil
         simulated = false
+        stopRequested = false
+        committedTranscript = ""
+        partialTranscript = ""
         phase = .idle
         session &+= 1
         onLevel?(0)
+    }
+}
+
+/// Dev hook: `PROMPTEN_SPEECH_TEST=/path/audio.aiff` (see `PromptENMain.main`) runs SFSpeechRecognizer on
+/// an audio file with a few configurations and logs each outcome, to tell an on-device problem from a
+/// microphone problem without asking anyone to speak.
+enum SpeechSelfTest {
+    static func run(path: String) {
+        if path.hasPrefix("buffer:") {
+            runBuffer(path: String(path.dropFirst(7)), pace: false)
+            return
+        }
+        if path.hasPrefix("buffer-pace:") {
+            runBuffer(path: String(path.dropFirst(12)), pace: true)
+            return
+        }
+        let url = URL(fileURLWithPath: path)
+        DebugLog.log("speechtest auth speech=\(SFSpeechRecognizer.authorizationStatus().rawValue) fileExists=\(FileManager.default.fileExists(atPath: path))")
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")) else {
+            DebugLog.log("speechtest no recognizer")
+            return
+        }
+        DebugLog.log("speechtest recognizer available=\(recognizer.isAvailable) onDevice=\(recognizer.supportsOnDeviceRecognition)")
+        for (name, onDevice, full) in [("onDevice-full", true, true), ("onDevice-min", true, false), ("server-full", false, true)] {
+            runOne(recognizer: recognizer, name: name, url: url, onDevice: onDevice, full: full)
+        }
+        DebugLog.log("speechtest done")
+    }
+
+    private static func runOne(recognizer: SFSpeechRecognizer, name: String, url: URL, onDevice: Bool, full: Bool) {
+        let request = SFSpeechURLRecognitionRequest(url: url)
+        request.shouldReportPartialResults = true
+        if full {
+            request.taskHint = .dictation
+            request.addsPunctuation = true
+            request.contextualStrings = ["Claude Code", "API", "SDK", "bug", "commit", "endpoint", "token", "prompt"]
+        }
+        request.requiresOnDeviceRecognition = onDevice
+        var finished = false
+        let task = recognizer.recognitionTask(with: request) { result, error in
+            if let error {
+                let ns = error as NSError
+                DebugLog.log("speechtest \(name): err \(ns.code)/\(ns.domain) \(ns.localizedDescription.prefix(100))")
+                finished = true
+            } else if let result {
+                let text = result.bestTranscription.formattedString
+                if result.isFinal {
+                    DebugLog.log("speechtest \(name): FINAL chars=\(text.count) text=\(text.prefix(60))")
+                    finished = true
+                } else {
+                    DebugLog.log("speechtest \(name): partial chars=\(text.count)")
+                }
+            }
+        }
+        let deadline = Date().addingTimeInterval(25)
+        while !finished && Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        if !finished {
+            DebugLog.log("speechtest \(name): timeout (cancelling)")
+            task.cancel()
+        }
+    }
+
+    /// The same file fed through `SFSpeechAudioBufferRecognitionRequest` (the path live voice uses).
+    private static func runBuffer(path: String, pace: Bool) {
+        let url = URL(fileURLWithPath: path)
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")),
+              let file = try? AVAudioFile(forReading: url) else {
+            DebugLog.log("speechtest buffer: cannot open file / recognizer")
+            return
+        }
+        let f = file.processingFormat
+        DebugLog.log("speechtest buffer sr=\(Int(f.sampleRate)) ch=\(f.channelCount) common=\(f.commonFormat.rawValue) interleaved=\(f.isInterleaved) frames=\(file.length) pace=\(pace)")
+        for (name, onDevice) in [("buffer-onDevice", true), ("buffer-server", false)] {
+            file.framePosition = 0
+            let request = SFSpeechAudioBufferRecognitionRequest()
+            request.shouldReportPartialResults = true
+            request.taskHint = .dictation
+            request.addsPunctuation = true
+            request.requiresOnDeviceRecognition = onDevice
+            var finished = false
+            let task = recognizer.recognitionTask(with: request) { result, error in
+                if let error {
+                    let ns = error as NSError
+                    DebugLog.log("speechtest \(name): err \(ns.code)/\(ns.domain) \(ns.localizedDescription.prefix(100))")
+                    finished = true
+                } else if let result {
+                    let text = result.bestTranscription.formattedString
+                    if result.isFinal {
+                        DebugLog.log("speechtest \(name): FINAL chars=\(text.count) text=\(text.prefix(60))")
+                        finished = true
+                    } else {
+                        DebugLog.log("speechtest \(name): partial chars=\(text.count)")
+                    }
+                }
+            }
+            let chunk: AVAudioFrameCount = 1024
+            if let buffer = AVAudioPCMBuffer(pcmFormat: f, frameCapacity: chunk) {
+                while file.framePosition < file.length {
+                    do { try file.read(into: buffer, frameCount: chunk) } catch { DebugLog.log("speechtest \(name): read err \(error.localizedDescription)"); break }
+                    if buffer.frameLength == 0 { break }
+                    request.append(buffer)
+                    if pace { Thread.sleep(forTimeInterval: Double(buffer.frameLength) / f.sampleRate) }
+                }
+            }
+            request.endAudio()
+            let deadline = Date().addingTimeInterval(20)
+            while !finished && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
+            if !finished {
+                DebugLog.log("speechtest \(name): timeout (cancelling)")
+                task.cancel()
+            }
+        }
     }
 }

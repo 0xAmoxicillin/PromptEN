@@ -5,12 +5,26 @@ import Carbon
 // MARK: - 替换原文 / 语音直输：把文字送进当前输入框
 
 /// `PROMPTEN_DEBUG=1` prints delivery decisions to stderr (never the text itself).
+/// `PROMPTEN_LOG_FILE=/path` appends them to that file instead (for an app launched via `open`).
 enum DebugLog {
     static let enabled = ProcessInfo.processInfo.environment["PROMPTEN_DEBUG"] == "1"
+    private static let logFile: URL? = ProcessInfo.processInfo.environment["PROMPTEN_LOG_FILE"]
+        .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
 
     static func log(_ message: @autoclosure () -> String) {
         guard enabled else { return }
-        FileHandle.standardError.write(Data(("[PromptEN] " + message() + "\n").utf8))
+        let line = "[PromptEN] " + message() + "\n"
+        if let url = logFile {
+            if let handle = try? FileHandle(forWritingTo: url) {
+                defer { try? handle.close() }
+                _ = try? handle.seekToEnd()
+                try? handle.write(contentsOf: Data(line.utf8))
+            } else {
+                try? Data(line.utf8).write(to: url)
+            }
+        } else {
+            FileHandle.standardError.write(Data(line.utf8))
+        }
     }
 }
 

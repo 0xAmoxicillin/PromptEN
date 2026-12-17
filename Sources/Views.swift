@@ -947,6 +947,17 @@ struct FloatingMainView: View {
                     Spacer()
                 }
             } else {
+                HStack {
+                    Spacer()
+                    Button("清空") { viewModel.clearHistory() }
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.55))
+                        .buttonStyle(.plain)
+                        .panelControl()
+                        .help("清空全部历史记录")
+                }
+                .padding(.horizontal, 14)
+                .padding(.top, 8)
                 ScrollView {
                     LazyVStack(spacing: 6) {
                         ForEach(viewModel.history) { item in
@@ -973,6 +984,15 @@ struct FloatingMainView: View {
                                     .foregroundColor(ObsidianTheme.accentStart)
                                     .buttonStyle(.plain)
                                     .panelControl()
+
+                                    Button("删除") {
+                                        viewModel.deleteHistoryItem(item.id)
+                                    }
+                                    .font(.system(size: 10.5))
+                                    .foregroundColor(.white.opacity(0.5))
+                                    .buttonStyle(.plain)
+                                    .panelControl()
+                                    .help("删除这条记录")
                                 }
                                 Text(item.sourceText)
                                     .font(.system(size: 11))

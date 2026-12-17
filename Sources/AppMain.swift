@@ -617,6 +617,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 @main
 struct PromptENMain {
     static func main() {
+        // Dev hook: PROMPTEN_SPEECH_TEST=/path/audio.aiff runs the speech recogniser on that file
+        // with a few configurations, logs the outcome and exits (no UI, no microphone).
+        if let path = ProcessInfo.processInfo.environment["PROMPTEN_SPEECH_TEST"], !path.isEmpty {
+            SpeechSelfTest.run(path: path)
+            exit(0)
+        }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate

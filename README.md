@@ -29,14 +29,15 @@ macOS + Windows · 🎙 语音输入 · ✂️ 秒译替换原文 · 20+ 语言�
 
 ---
 
-## 🆕 v1.1.0 新功能
+## 🆕 v1.2.0 新功能
 
 | | |
 | --- | --- |
-| **🎙 语音输入** | 按住 **右 ⌥**（Windows：**右 Ctrl**）说中文，松开 → 翻译好的英文直接打进当前输入框。轻按一下是免提模式，停顿 2.4 秒自动结束；也可以点胶囊上的 🎙。口语里的「嗯、那个、就是说」会被自动去掉，你的剪贴板用完即原样还原。 |
-| **✂️ 秒译替换原文** | 在终端（Claude Code / Codex）里写完中文 → 选中复制 → 点「秒译」或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）→ **中文被自动删掉，英文就地出现**，不用再手动删一遍。在编辑器、浏览器输入框里则直接替换选中的原文。复制的是英文回复时只把中文译文放进剪贴板，绝不动你的输入框。 |
-| **🪟 Windows 版** | 同样的灵动岛胶囊、输入框、4 套皮肤、语音输入和替换原文；托盘常驻，单个 exe 免安装，x64 / ARM64 都有。 |
-| **🧪 CI/CD** | 每次提交自动跑 macOS 逻辑测试、Windows 91 个单元测试、通用二进制构建和 Windows 界面自测截图；打 tag 自动构建并发布 Release。 |
+| **🎙 语音输入** | 按住 **右 ⌥**（Windows：**右 Ctrl**）说中文，松开 → 翻译好的英文直接打进当前输入框。轻按一下是免提模式，**停顿 10 秒**没有新文字才自动结束（长句约每 30–40 秒识别器会重新分段，已自动拼接、前半段不再丢）；也可以点胶囊上的 🎙。口语里的「嗯、那个、就是说」会被自动去掉，你的剪贴板用完即原样还原。 |
+| **🗂 历史记录可管理** | 最近记录里每条都可以单独「删除」，右上角一键「清空」；macOS 与 Windows 都支持。 |
+| **✂️ 秒译替换原文** | 在终端（Claude Code / Codex）里写完中文 → 选中复制 → 点「秒译」或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）→ **中文被自动删掉，英文就地出现**，不用再手动删一遍。VS Code 系编辑器（VS Code / Cursor / Windsurf / Trae / Kiro / Qoder / Antigravity / CodeBuddy…，按安装包自动识别）的内置终端同样适用；编辑器、浏览器输入框和其他软件里直接替换选中的原文。复制的是英文回复时只把中文译文放进剪贴板，绝不动你的输入框。 |
+| **🪟 Windows 版** | 同样的灵动岛胶囊、输入框、4 套皮肤、语音输入和替换原文、历史删除；托盘常驻，单个 exe 免安装，**Windows x64（AMD64）/ ARM64** 都有。 |
+| **🧪 CI/CD** | 每次提交自动跑 macOS 逻辑测试、Windows 93 个单元测试、通用二进制构建和 Windows 界面自测截图；打 tag 自动构建并发布 Release。 |
 
 ## 为什么是 PromptEN？
 
@@ -131,7 +132,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 
 > macOS 14 及以上，Apple 芯片 / Intel 通用
 
-1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.1.0-macOS-universal.zip`，解压后把 `PromptEN.app` 拖进「应用程序」
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.2.0-macOS-universal.zip`，解压后把 `PromptEN.app` 拖进「应用程序」
 2. 首次打开若提示「无法验证开发者」（开源项目，未做 Apple 公证）：到 **系统设置 › 隐私与安全性** 底部点「仍要打开」，或执行
 
    ```bash
@@ -148,7 +149,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 
 > Windows 10 / 11，x64 或 ARM64（骁龙）
 
-1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.1.0-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.2.0-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
 2. 若出现 SmartScreen 提示：点「更多信息 › 仍要运行」（开源项目，暂无代码签名证书）
 3. 屏幕顶部出现灵动岛胶囊，托盘里有 PromptEN 图标
 4. 模型后端：本机没有 Magpie 时，第一次启动会自动打开设置页，选 **OpenAI 兼容 / Gemini / Claude** 并填入 API Key
@@ -183,7 +184,7 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 | 方式 | macOS | Windows |
 | --- | --- | --- |
 | 按住说话，松开就输入 | 按住 **右 ⌥** | 按住 **右 Ctrl** |
-| 免提（停顿 2.4 秒自动结束） | 轻按一下 **右 ⌥** | 轻按一下 **右 Ctrl** |
+| 免提（停顿 10 秒自动结束） | 轻按一下 **右 ⌥** | 轻按一下 **右 Ctrl** |
 | 鼠标 | 点胶囊上的 🎙 | 点胶囊上的 🎙 |
 | 说到一半想放弃 | 点胶囊上的 ✕ | 点胶囊上的 ✕ |
 
@@ -231,7 +232,7 @@ PromptEN/
 ├── windows/                    # Windows 版（.NET 10）
 │   ├── src/PromptEN.Core/      # 跨平台核心：语言规则、提示词、API 协议、设置（Generated/ 由脚本从 Swift 生成）
 │   ├── src/PromptEN/           # WPF 应用：胶囊、输入框、托盘、热键、听写、UI Automation、--selftest
-│   ├── tests/PromptEN.Core.Tests/   # 91 个 xUnit 测试
+│   ├── tests/PromptEN.Core.Tests/   # 93 个 xUnit 测试
 │   └── tools/sync_from_macos.py     # 让两端提示词 / 皮肤保持一致
 ├── .github/workflows/          # CI（ci.yml）与发布（release.yml）
 ├── Assets/ · docs/             # 图标、截图、GIF、发布说明
@@ -241,7 +242,7 @@ PromptEN/
 
 ## 开发与 CI
 
-- 每次 push / PR：macOS 跑逻辑测试 + 通用二进制构建 + 签名校验；Windows 跑提示词一致性检查、91 个单元测试、x64 / ARM64 单文件发布，并用 `PromptEN.exe --selftest` 把每个界面状态渲染成截图存为构件
+- 每次 push / PR：macOS 跑逻辑测试 + 通用二进制构建 + 签名校验；Windows 跑提示词一致性检查、93 个单元测试、x64 / ARM64 单文件发布，并用 `PromptEN.exe --selftest` 把每个界面状态渲染成截图存为构件
 - 推送 `v*` 标签：复用同一套构建，生成 SHA256 校验和，自动创建 GitHub Release 草稿；传好演示视频、核对校验和后再正式发布
 - 只改 `docs/` 或 Markdown 的提交不触发构建
 - 改了 Swift 里的提示词或皮肤？运行 `python3 windows/tools/sync_from_macos.py` 同步到 Windows，CI 会检查两边是否一致

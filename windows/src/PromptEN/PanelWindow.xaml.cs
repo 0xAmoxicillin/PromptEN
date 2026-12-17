@@ -28,7 +28,7 @@ public partial class PanelWindow : Window
         _vm = vm;
         _settings = settings;
         DataContext = vm;
-        VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.1.0");
+        VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.2.0");
 
         SourceChip.Click += (_, _) => OpenLanguageMenu(SourceChip, AppLanguageInfo.SourceChoices, () => _settings.SourceLanguage, l => _settings.SourceLanguage = l);
         TargetChip.Click += (_, _) => OpenLanguageMenu(TargetChip, AppLanguageInfo.TargetChoices, () => _settings.TargetLanguage, l => _settings.TargetLanguage = l);
@@ -106,6 +106,12 @@ public partial class PanelWindow : Window
 
     /// Enter translates; Enter again on the same text pastes the result back. Ctrl+Enter always
     /// pastes back, Shift+Enter is a new line. (While an IME composes, Enter arrives as ImeProcessed.)
+    private void DeleteHistoryItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: TranslationHistoryItem item }) _vm.DeleteHistoryItem(item);
+        e.Handled = true;
+    }
+
     private void OnSourceKey(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)

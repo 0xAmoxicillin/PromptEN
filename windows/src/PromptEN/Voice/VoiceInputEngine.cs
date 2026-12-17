@@ -44,7 +44,7 @@ public sealed record VoiceError(VoiceErrorKind Kind, string Detail = "")
 
 /// Windows dictation (Windows.Media.SpeechRecognition, the engine behind Win+H) for one session at a
 /// time: partial text while speaking, final text at the end. Hands-free sessions stop after a
-/// 2.4 s pause; push-to-talk sessions stop when Stop() is called.
+/// 10 s pause with no new text; push-to-talk sessions stop when Stop() is called.
 public sealed class VoiceInputEngine
 {
     public enum Phase { Idle, Starting, Listening, Finishing }
@@ -125,8 +125,8 @@ public sealed class VoiceInputEngine
                 Post(id, () => Finish(id, FromStatus(compiled.Status)));
                 return;
             }
-            recognizer.Timeouts.InitialSilenceTimeout = TimeSpan.FromSeconds(8);
-            recognizer.ContinuousRecognitionSession.AutoStopSilenceTimeout = handsFree ? TimeSpan.FromSeconds(2.4) : TimeSpan.FromMinutes(2);
+            recognizer.Timeouts.InitialSilenceTimeout = TimeSpan.FromSeconds(10);
+            recognizer.ContinuousRecognitionSession.AutoStopSilenceTimeout = handsFree ? TimeSpan.FromSeconds(10) : TimeSpan.FromMinutes(2);
             recognizer.HypothesisGenerated += (_, e) => Post(id, () =>
             {
                 _hypothesis = e.Hypothesis.Text;
@@ -186,7 +186,7 @@ public sealed class VoiceInputEngine
             Partial?.Invoke(Transcript);
             if (shown < text.Length) return;
             timer.Stop();
-            if (handsFree) Arm(TimeSpan.FromSeconds(2.4), () => Finish(id, null));
+            if (handsFree) Arm(TimeSpan.FromSeconds(10), () => Finish(id, null));
         };
         timer.Start();
     }

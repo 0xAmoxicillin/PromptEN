@@ -168,6 +168,20 @@ final class TranslatorViewModel: ObservableObject {
         }
     }
 
+    /// Removes one entry from the history tab and persists the change.
+    func deleteHistoryItem(_ id: UUID) {
+        let before = history.count
+        history.removeAll { $0.id == id }
+        if history.count != before { saveHistory() }
+    }
+
+    /// Clears the whole history tab.
+    func clearHistory() {
+        guard !history.isEmpty else { return }
+        history.removeAll()
+        saveHistory()
+    }
+
     var shouldShowResultDrawer: Bool {
         isTranslating || !translatedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isStatusError
     }

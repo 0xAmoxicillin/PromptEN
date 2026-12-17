@@ -144,13 +144,21 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ToolTip="点一条载入输入框">
               <ListBox.ItemTemplate>
                 <DataTemplate>
-                  <StackPanel Margin="2,3">
-                    <TextBlock Text="{Binding SourceText, Mode=OneWay}" Foreground="#8CFFFFFF" FontSize="11" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding ResultText, Mode=OneWay}" Foreground="#EBFFFFFF" FontSize="12.5" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" />
-                    <TextBlock FontSize="10" Foreground="#61FFFFFF">
-                      <Run Text="{Binding DirectionBadge, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Mode, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Timestamp, Mode=OneWay, StringFormat='MM-dd HH:mm'}" />
-                    </TextBlock>
-                  </StackPanel>
+                  <Grid Margin="2,3">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{Binding SourceText, Mode=OneWay}" Foreground="#8CFFFFFF" FontSize="11" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding ResultText, Mode=OneWay}" Foreground="#EBFFFFFF" FontSize="12.5" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" />
+                      <TextBlock FontSize="10" Foreground="#61FFFFFF">
+                        <Run Text="{Binding DirectionBadge, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Mode, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Timestamp, Mode=OneWay, StringFormat='MM-dd HH:mm'}" />
+                      </TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="删除" Tag="{Binding}" Click="DeleteHistoryItem_Click" Style="{StaticResource PillButton}"
+                            VerticalAlignment="Center" Margin="8,0,2,0" Padding="7,2" FontSize="10.5" ToolTip="删除这条记录" />
+                  </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>

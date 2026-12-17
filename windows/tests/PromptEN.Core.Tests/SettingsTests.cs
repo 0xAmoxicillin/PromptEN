@@ -111,4 +111,19 @@ public class SettingsTests
         Assert.Equal("源19", history.Items[0].SourceText);
         Assert.Equal("简中→英语", history.Items[0].DirectionBadge);
     }
+
+    [Fact]
+    public void HistoryEntriesCanBeDeletedOneByOne()
+    {
+        var history = new HistoryStore();
+        var pair = new ResolvedLanguagePair(AppLanguage.ZhHans, AppLanguage.EnUS, "");
+        var keep = TranslationHistoryItem.Create("留", "keep", pair, TranslationMode.Precise, TargetAgent.Universal);
+        var drop = TranslationHistoryItem.Create("删", "drop", pair, TranslationMode.Precise, TargetAgent.Universal);
+        history.Add(keep);
+        history.Add(drop);
+        history.Remove(drop.Id);
+        Assert.Equal(new[] { "留" }, history.Items.Select(i => i.SourceText));
+        history.Clear();
+        Assert.Empty(history.Items);
+    }
 }
