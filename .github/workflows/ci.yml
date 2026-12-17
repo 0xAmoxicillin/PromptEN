@@ -24,21 +24,27 @@ jobs:
     # arm64 pool keeps dropping jobs ("not acquired by Runner"), so Intel is the default; set the
     # MACOS_RUNNER repository variable (e.g. macos-26) to switch back without a commit.
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26-intel' }}
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
 
       - name: Toolchain
         run: |
           sw_vers
+          sysctl -n machdep.cpu.brand_string hw.ncpu || true
           xcodebuild -version
           swift --version
 
+      # Hosted Intel runners are slow, and a stalled step used to stay silent until the whole job was
+      # cancelled. heartbeat.sh prints the elapsed time and the busiest processes every 30 s, and each
+      # step has its own limit, so a hang fails early and the log shows what was running.
       - name: Logic tests
-        run: ./Tests/run.sh
+        timeout-minutes: 15
+        run: .github/heartbeat.sh ./Tests/run.sh
 
       - name: Build (arm64 + x86_64)
-        run: ARCHS="arm64 x86_64" ./build.sh
+        timeout-minutes: 25
+        run: ARCHS="arm64 x86_64" .github/heartbeat.sh ./build.sh
 
       - name: Verify the bundle
         run: |
