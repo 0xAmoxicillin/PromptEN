@@ -4,10 +4,10 @@
 
 # PromptEN
 
-**中文思考 · 英文表达 —— 给 Claude Code / Codex / Gemini 用的悬浮翻译器**
+**全语言支持 · 不止中英互译 —— 给 Claude Code / Codex / Gemini 用的悬浮翻译器**
 
-写一句中文、说一句中文，地道的美式工程师英文就出现在 Agent 的输入框里。<br/>
-macOS + Windows · 🎙 语音输入 · ✂️ 秒译替换原文 · 20+ 语言自动互译 · 开源免费
+跟海外 Agent 对话，不用再把中文复制到豆包来回翻：写一句中文、说一句中文，地道的美式工程师英文就出现在输入框里；**20+ 语言自动互译，不止中英**。<br/>
+macOS + Windows · 🌍 全语言支持 · 🎙 语音输入 · ✂️ 秒译替换原文 · 开源免费
 
 [![CI](https://github.com/0xAmoxicillin/PromptEN/actions/workflows/ci.yml/badge.svg)](https://github.com/0xAmoxicillin/PromptEN/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/0xAmoxicillin/PromptEN?color=6366f1)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
@@ -37,27 +37,49 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 
 | | |
 | --- | --- |
+| **🌍 全语言支持** | 不止中英互译：**20+ 语言自动识别互译**（中 → 英 / 任意外语 → 中 / 任意自定义目标语言）；语音输入支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어。中文走 AI Coding Agent 专用 Prompt 引擎，输出地道硅谷工程师英文；外语自动翻回自然中文。 |
 | **🎙 语音输入** | 按住 **右 ⌥**（Windows：**右 Ctrl**）说中文，松开 → 翻译好的英文直接打进当前输入框。轻按一下是免提模式，**停顿 10 秒**没有新文字才自动结束（长句约每 30–40 秒识别器会重新分段，已自动拼接、前半段不再丢）；也可以点胶囊上的 🎙。口语里的「嗯、那个、就是说」会被自动去掉，你的剪贴板用完即原样还原。 |
 | **🗂 历史记录可管理** | 最近记录里每条都可以单独「删除」，右上角一键「清空」；macOS 与 Windows 都支持。 |
 | **✂️ 秒译替换原文** | 在终端（Claude Code / Codex）里写完中文 → 选中复制 → 点「秒译」或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）→ **中文被自动删掉，英文就地出现**，不用再手动删一遍。VS Code 系编辑器（VS Code / Cursor / Windsurf / Trae / Kiro / Qoder / Antigravity / CodeBuddy…，按安装包自动识别）的内置终端同样适用；编辑器、浏览器输入框和其他软件里直接替换选中的原文。复制的是英文回复时只把中文译文放进剪贴板，绝不动你的输入框。 |
 | **🪟 Windows 版** | 同样的灵动岛胶囊、输入框、4 套皮肤、语音输入和替换原文、历史删除；托盘常驻，单个 exe 免安装，**Windows x64（AMD64）/ ARM64** 都有。 |
 | **🧪 CI/CD** | 每次提交自动跑 macOS 逻辑测试、Windows 93 个单元测试、通用二进制构建和 Windows 界面自测截图；打 tag 自动构建并发布 Release。 |
 
-## 为什么是 PromptEN？
+## 为什么做 PromptEN？
+
+跟 Claude Code / Codex / Cursor / Gemini 这些海外 Agent 对话时，我们经常遇到三个痛点：
+
+1. **用中文直接聊，效果打折扣**：它们的训练语料和指令习惯以英文为主，中文 Prompt 经常「不对味」；有的服务还会对非英文输入触发风控 / 限制。
+2. **每次复制到豆包 / DeepSeek 翻译再粘回来，太麻烦**：来回切窗口、覆盖剪贴板、打断思路，一天几十次真的崩溃。
+3. **中文直译 ≠ 好 Prompt**：接口 / 入参 / 越权这些词直译过去，Agent 容易理解跑偏。
+
+PromptEN 就是来解决这三件事的：**全语言支持**（20+ 语言 + 任意自定义目标语言，不止中英互译），把「复制 → 切去翻译 → 粘回来」压缩成一次快捷键或一次语音输入。
 
 | 痛点 | PromptEN 的答案 |
 | --- | --- |
-| **用模型最擅长的语言下指令**：英文原生表达更贴合海外模型 / Coding Agent 的训练语料与指令分布，「中文思考，英文表达」更稳、更少歧义 | 中 → 英自动识别，输出地道的美式硅谷工程师英文，而不是逐字直译 |
+| **跟海外 Agent 用中文对话效果差，甚至被风控 / 限制** | **全语言支持**：20+ 语言自动识别互译（中 → 英 / 外语 → 中 / 任意自定义目标语言）；中文 → 地道美式工程师英文，而不是逐字直译 |
+| **每次复制到豆包 / DeepSeek 翻译再粘回来**：来回切窗口、覆盖剪贴板、打断思路 | 悬浮胶囊 + `⌘⇧R` 零弹窗秒译并**原地替换原文**；按住右 ⌥（Windows：右 Ctrl）说中文，英文直接进输入框；光标不离开原窗口 |
 | **中文直译 ≠ 好 prompt**：接口/入参/越权这类词直译成 interface / abnormal / unauthorized 会让 Agent 理解跑偏 | 内置面向 AI Coding Agent 的术语与风格规则：endpoint、IDOR、authorization bypass、unexpected response… 可选 Claude Code / Codex / Gemini 风格，支持「直译」与「结构化增强 / 提炼」 |
-| **别再来回复制到聊天框**：跟海外同事、跨境沟通、看 Agent 的英文回复，以前要复制到 DeepSeek / 豆包翻译再复制回来 | 悬浮胶囊 + `⌘⇧R` 零弹窗秒译剪贴板：选中 → `⌘X` → `⌘⇧R` → 胶囊变绿 → `⌘V`，光标不离开原窗口 |
 | **模型后端自由选** | 若本机已配置 **Magpie** 局域网网关，PromptEN 自动发现并跟随（推荐搭配你网关里已有的免费 / 快速模型）；也支持任意 OpenAI 兼容中转站、Gemini、Claude。模型与费用取决于你自己配置的接口；PromptEN 负责用停笔预推理 + 双路竞速 + 缓存让任何模型都更快更稳 |
+
+## 🌍 全语言支持（不止中英互译）
+
+PromptEN 不是单一的「中 → 英」翻译器：
+
+| 方向 | 说明 |
+| --- | --- |
+| **中 → 英** | 地道美式硅谷工程师英文：AI Coding Agent 专用术语 / 风格 / 结构化增强，不是逐字直译 |
+| **任意外语 → 中** | 读 Agent 的英文回复、报错信息、外文文档 / 邮件，自动翻成自然中文 |
+| **任意自定义目标语言** | 内置 20+ 语言：中文、English、日本語、한국어、Русский、Français、Deutsch、Español、Português、Tiếng Việt、العربية、ไทย、Italiano、Türkçe、Bahasa Indonesia、Nederlands、Polski、Українська、हिन्दी…，也可以在设置里自定义任意目标语言 |
+| **语音输入** | 支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어 语种识别，识别后按你设定的目标语言翻译并输入 |
 
 ## 核心特性
 
+- **🌍 全语言支持**：20+ 语言自动识别互译（中 → 英 / 任意外语 → 中 / 任意自定义目标语言），不是单一中英互译
 - **灵动岛胶囊，三级形态**：迷你胶囊（`246 × 38`）静贴屏幕边缘、从不抢焦点，像素小螃蟹 Clawd 在顶上散步 → `⌘⇧E` / `Ctrl+Alt+E` 展开输入框（完美兼容中文输入法）→ 译文流式出现在结果抽屉，`切回粘贴 ↵` 直接粘贴进原来的输入框
-- **🎙 语音输入**：macOS 用系统语音识别（装了离线包时全程本机完成），Windows 用系统听写；支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어；说完先翻译再输入，也可以设成直接输入原话
+- **🎙 语音输入**：按住 **右 ⌥**（Windows：右 Ctrl）说中文，松开 → 翻译好的英文直接打进当前输入框；轻按免提，**停顿 10 秒**没有新文字才结束，长句识别器重新分段会自动拼接、前半段不丢；支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어；也可以设成直接输入原话
 - **✂️ 秒译替换原文**：终端里按字数精确删掉原文再粘贴（节奏均匀，TUI 不丢键），编辑器里通过辅助功能 / UI Automation 定位原文后原地替换；复制的已是目标语言时绝不删除任何内容
 - **智能双向互译 + 20+ 语言**：自动识别任意语言；`智能互译`（中→英 / 任意外语→中）；日 / 韩 / 俄 / 法 / 德 / 西 / 葡 / 越 / 阿 / 泰 / 意 / 土 / 印尼 / 荷 / 波 / 乌 / 印地，以及任意自定义语言
+- **🗂 历史记录**：最近 15 条自动保存，随时载入、复制，支持逐条删除和一键清空（macOS + Windows）
 - **AI Agent 专用 Prompt 引擎**：面向 Claude Code / OpenAI Codex / Google Gemini 的术语校准与风格规则（endpoint、IDOR、authorization bypass…）；`直译` / `结构化增强` / `要点提炼` 三种模式
 - **`CodeLiteralShield` 代码块保护**：≥60 字符的多行代码块翻译前换成 `[[CODE_BLOCK_n]]` 占位符，译后原样回填，代码 100% 不被改动
 - **快**：停笔 0.75 s 静默预推理 · 连接预热 · 2.6 s 慢节点双路竞速 · 429/503 自动重试 · 80 条内存缓存
@@ -67,9 +89,11 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 
 ## 🎬 宣传片与操作视频
 
+顶部是 72 秒 **v1.2 宣传片**（片头讲开发背景痛点 + 全语言支持，全程真实 Claude Code 实机录屏）；以下为各清晰度原片与更多视频：
+
 | 视频 | 时长 | 下载 |
 | --- | --- | --- |
-| 🎬 v1.2 宣传片（真实 Claude Code 实机演示 · 完整功能 · 旁白配音） | 72 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4) |
+| 🎬 v1.2 宣传片（真实 Claude Code 实机演示 · 全语言支持 · 痛点开场 · 旁白配音） | 72 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4) |
 | ⚡ v1.2 燃版（1.35× 快剪 · 更短更带感） | 54 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-4K.mp4) |
 | 🎞 完整操作演示（v1.1.0，Claude Code 多轮实操） | 4 分 28 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-4K.mp4) |
 
@@ -80,7 +104,7 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 | 迷你胶囊 | 展开输入条 |
 | --- | --- |
 | <img src="docs/screenshots/capsule.png" width="360" alt="迷你胶囊" /> | <img src="docs/screenshots/input.png" width="420" alt="展开输入条" /> |
-| **真实翻译结果（中 → 英）** | **设置页 · 换肤** |
+| **真实翻译结果（全语言 · 中 → 英示例）** | **设置页 · 换肤** |
 | <img src="docs/screenshots/result.png" width="420" alt="翻译结果" /> | <img src="docs/screenshots/settings.png" width="420" alt="设置与换肤" /> |
 
 **🪟 Windows**（CI 里由 `PromptEN.exe --selftest` 自动渲染的真实界面）
@@ -120,7 +144,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 | 形态 | 悬浮灵动岛胶囊 + 菜单栏，不抢焦点 | 浮动面板 | 菜单栏 / 划词词典 | 浏览器扩展 | — |
 | 开源免费 | ✅ MIT 全功能开源 | CLI 开源，Mac App 付费 | 部分开源 | 部分免费 | — |
 | AI Agent Prompt 优化 | ✅ 术语 / 风格 / 结构化，Claude Code·Codex·Gemini | ✅ 改写与解释 | ❌ 通用翻译 | ❌ | ❌ |
-| 中 ⇄ 英双向 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 全语言互译（20+ 语言 + 任意自定义目标语言） | ✅ | ✅ 多引擎 | ✅ 多引擎 | ✅ 多引擎 | ✅ 靠浏览器 |
 | 本地 / 局域网模型 | ✅ Magpie 自动发现 + 任意 OpenAI 兼容 | BYOK 云端 / Ollama | 多引擎 | 多引擎 | — |
 | 零弹窗剪贴板秒译 | ✅ `⌘⇧R` | ❌ | 部分 | ❌ | ❌ |
 | 秒译后自动替换原文 | ✅ 终端里先删中文再粘贴，编辑器里原地替换 | — | — | — | ❌ 要手动删 |
@@ -270,12 +294,15 @@ PromptEN/
 
 ## English
 
-**PromptEN** is a tiny floating translator for AI coding agents (Claude Code, OpenAI Codex, Google Gemini) on **macOS and Windows**. *Think in Chinese, prompt in English.*
+**PromptEN** is a tiny floating translator for AI coding agents (Claude Code, OpenAI Codex, Google Gemini) on **macOS and Windows**. *Think in any language, prompt in English — all-language support, not just Chinese ↔ English.*
 
-- **Replace in place** — copy the Chinese you just typed in Claude Code, hit the capsule (or `⌘⇧R` / `Ctrl+Alt+R`): the Chinese is deleted and idiomatic US engineering English takes its place. In editors the selection is replaced.
-- **Voice input** — hold right Option (Windows: right Ctrl), speak Chinese, release: the translation is typed into the focused input. Tap for hands-free. Filler words are dropped; your clipboard is restored.
-- 20+ languages auto-detected, agent-specific prompt rules, `CodeLiteralShield` for code blocks, streaming with hedged requests, Magpie LAN gateway / any OpenAI-compatible relay / Gemini / Claude.
-- Keys live in the macOS Keychain / Windows DPAPI. No telemetry. MIT licensed.
+**Why PromptEN?** Talking to overseas agents in Chinese often gives weaker results (their training data and prompt habits are English-first, and some services restrict non-English input), while copying every prompt into a web translator and back is slow, breaks your flow and clobbers the clipboard. PromptEN fixes both:
+
+- **All-language support** — 20+ languages auto-detected and translated both ways: Chinese → idiomatic engineering English, any foreign language → Chinese, plus any custom target language.
+- **Instant replace in place** — copy the Chinese you just typed in Claude Code, hit the capsule (or `⌘⇧R` / `Ctrl+Alt+R`): the Chinese is deleted and idiomatic US engineering English takes its place. In editors the selection is replaced; works in terminals, VS Code-family editors and most other apps.
+- **Voice input** — hold right Option (Windows: right Ctrl), speak Chinese, release: the translation is typed into the focused input. Tap for hands-free (10 s silence auto-stop); long dictation is stitched automatically. Filler words are dropped; your clipboard is restored.
+- **History & skins** — load / copy / delete / clear history entries, 4 skins, agent-specific prompt rules, `CodeLiteralShield` for code blocks, streaming with hedged requests, Magpie LAN gateway / any OpenAI-compatible relay / Gemini / Claude.
+- macOS + Windows (x64 / ARM64) · MIT open source · keys live in the macOS Keychain / Windows DPAPI · no telemetry.
 
 Download: [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) · Videos: [72 s v1.2 promo](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4) · [54 s hype cut](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4) · [full walkthrough](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4)
 
