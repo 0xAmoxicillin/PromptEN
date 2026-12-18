@@ -20,12 +20,14 @@ macOS + Windows · 🎙 语音输入 · ✂️ 秒译替换原文 · 20+ 语言�
 [![下载 macOS 版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-macOS%20%E9%80%9A%E7%94%A8%E7%89%88-111111?logo=apple&logoColor=white&style=for-the-badge)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
 [![下载 Windows 版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20x64%20%C2%B7%20ARM64-0078D4?style=for-the-badge)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
 
-<a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4">
-  <img src="docs/promo.gif" width="760" alt="PromptEN 1.2 真实录屏：在真实 Claude Code 里写中文，秒译原地替换成英文" />
-</a>
+</div>
 
-<sub>🎬 <b>v1.2 真实录屏</b>（一镜到底 · 真实 Claude Code 实机操作）：中文写需求 → 秒译原地替换 → 直译 / 增强面板 → 按住右 ⌥ 语音输入 → 历史记录 → 四套皮肤<br/>
-▶️ <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4"><b>播放 72 秒 v1.2 宣传片（1080p60）</b></a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4">4K 版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4">⚡ 54 秒燃版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-4K.mp4">燃版 4K</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4">🎞 4 分半完整演示</a></sub>
+https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
+
+<div align="center">
+
+<sub>🎬 <b>v1.2 宣传片（72 秒 · 带旁白 · 真实 Claude Code 实机演示）</b>：海外 Agent 用中文效果差、切豆包翻译太麻烦？<b>全语言支持</b>的 PromptEN 来解决——中文写需求 → 秒译原地替换 → 直译 / 增强面板 → 按住右 ⌥ 语音输入 → 历史记录 → 四套皮肤<br/>
+▶️ 原片：<a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4"><b>1080p60</b></a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4">4K 版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4">⚡ 54 秒燃版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-4K.mp4">燃版 4K</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4">🎞 4 分半完整演示</a></sub>
 
 </div>
 
