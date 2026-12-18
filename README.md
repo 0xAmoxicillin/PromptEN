@@ -20,10 +20,12 @@ macOS + Windows · 🎙 语音输入 · ✂️ 秒译替换原文 · 20+ 语言�
 [![下载 macOS 版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-macOS%20%E9%80%9A%E7%94%A8%E7%89%88-111111?logo=apple&logoColor=white&style=for-the-badge)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
 [![下载 Windows 版](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows%20x64%20%C2%B7%20ARM64-0078D4?style=for-the-badge)](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
 
-<img src="docs/promo.gif" width="760" alt="PromptEN 真实录屏：在 Claude Code 里写中文，点一下秒译变成英文" />
+<a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4">
+  <img src="docs/promo.gif" width="760" alt="PromptEN 1.2 真实录屏：在真实 Claude Code 里写中文，秒译原地替换成英文" />
+</a>
 
-<sub>🎬 真实录屏（一镜到底 · 全程真实操作）：在 Claude Code 里写中文 → 选中复制 → 点一下「秒译」→ 地道英文 Prompt<br/>
-完整视频：<a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-1080p.mp4">🔥 64 秒燃版宣传片</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4">🎞 4 分半完整操作演示</a></sub>
+<sub>🎬 <b>v1.2 真实录屏</b>（一镜到底 · 真实 Claude Code 实机操作）：中文写需求 → 秒译原地替换 → 直译 / 增强面板 → 按住右 ⌥ 语音输入 → 历史记录 → 四套皮肤<br/>
+▶️ <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4"><b>播放 72 秒 v1.2 宣传片（1080p60）</b></a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4">4K 版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4">⚡ 54 秒燃版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-4K.mp4">燃版 4K</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4">🎞 4 分半完整演示</a></sub>
 
 </div>
 
@@ -65,8 +67,9 @@ macOS + Windows · 🎙 语音输入 · ✂️ 秒译替换原文 · 20+ 语言�
 
 | 视频 | 时长 | 下载 |
 | --- | --- | --- |
-| 🔥 燃版宣传片 | 64 秒 | [1080p](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-1080p.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-4K.mp4) |
-| 🎞 完整操作演示（Claude Code 多轮实操） | 4 分 28 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-4K.mp4) |
+| 🎬 v1.2 宣传片（真实 Claude Code 实机演示 · 完整功能 · 旁白配音） | 72 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4) |
+| ⚡ v1.2 燃版（1.35× 快剪 · 更短更带感） | 54 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-4K.mp4) |
+| 🎞 完整操作演示（v1.1.0，Claude Code 多轮实操） | 4 分 28 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-4K.mp4) |
 
 ## 界面截图
 
@@ -272,7 +275,7 @@ PromptEN/
 - 20+ languages auto-detected, agent-specific prompt rules, `CodeLiteralShield` for code blocks, streaming with hedged requests, Magpie LAN gateway / any OpenAI-compatible relay / Gemini / Claude.
 - Keys live in the macOS Keychain / Windows DPAPI. No telemetry. MIT licensed.
 
-Download: [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) · Videos: [64 s promo](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Promo-Hype-1080p.mp4) · [full walkthrough](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4)
+Download: [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) · Videos: [72 s v1.2 promo](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4) · [54 s hype cut](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4) · [full walkthrough](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4)
 
 ## Star History
 
