@@ -103,9 +103,9 @@ PromptEN 不是单一的「中 → 英」翻译器：
 
 | 迷你胶囊（v1.2.0 · 秒译剪贴板） | 展开输入条（智能互译 · 全语言） |
 | --- | --- |
-| <img src="docs/screenshots/capsule.png" width="360" alt="PromptEN v1.2.0 迷你胶囊：秒译剪贴板" /> | <img src="docs/screenshots/input.png" width="420" alt="PromptEN v1.2.0 展开输入条：智能互译，支持中→英与任意外语→中" /> |
+| <img src="docs/screenshots/capsule-v12.png" width="360" alt="PromptEN v1.2.0 迷你胶囊：秒译剪贴板" /> | <img src="docs/screenshots/input-v12.png" width="420" alt="PromptEN v1.2.0 展开输入条：智能互译，支持中→英与任意外语→中" /> |
 | **真实翻译结果（全语言 · 智能互译 · 中 → 英示例）** | **设置页 · 换肤（v1.2.0）** |
-| <img src="docs/screenshots/result.png" width="420" alt="PromptEN v1.2.0 真实翻译结果：中文输入翻译成英文" /> | <img src="docs/screenshots/settings.png" width="420" alt="PromptEN v1.2.0 设置页：四套皮肤、Magpie 跟随与模型选择" /> |
+| <img src="docs/screenshots/result-v12.png" width="420" alt="PromptEN v1.2.0 真实翻译结果：中文输入翻译成英文" /> | <img src="docs/screenshots/settings-v12.png" width="420" alt="PromptEN v1.2.0 设置页：四套皮肤、Magpie 跟随与模型选择" /> |
 
 **🪟 Windows**（CI 里由 `PromptEN.exe --selftest` 自动渲染的真实界面）
 
