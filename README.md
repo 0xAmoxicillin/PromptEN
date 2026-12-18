@@ -101,17 +101,19 @@ PromptEN 不是单一的「中 → 英」翻译器：
 
 **🍎 macOS**
 
-| 迷你胶囊 | 展开输入条 |
+| 迷你胶囊（v1.2.0 · 秒译剪贴板） | 展开输入条（智能互译 · 全语言） |
 | --- | --- |
-| <img src="docs/screenshots/capsule.png" width="360" alt="迷你胶囊" /> | <img src="docs/screenshots/input.png" width="420" alt="展开输入条" /> |
-| **真实翻译结果（全语言 · 中 → 英示例）** | **设置页 · 换肤** |
-| <img src="docs/screenshots/result.png" width="420" alt="翻译结果" /> | <img src="docs/screenshots/settings.png" width="420" alt="设置与换肤" /> |
+| <img src="docs/screenshots/capsule.png" width="360" alt="PromptEN v1.2.0 迷你胶囊：秒译剪贴板" /> | <img src="docs/screenshots/input.png" width="420" alt="PromptEN v1.2.0 展开输入条：智能互译，支持中→英与任意外语→中" /> |
+| **真实翻译结果（全语言 · 智能互译 · 中 → 英示例）** | **设置页 · 换肤（v1.2.0）** |
+| <img src="docs/screenshots/result.png" width="420" alt="PromptEN v1.2.0 真实翻译结果：中文输入翻译成英文" /> | <img src="docs/screenshots/settings.png" width="420" alt="PromptEN v1.2.0 设置页：四套皮肤、Magpie 跟随与模型选择" /> |
 
 **🪟 Windows**（CI 里由 `PromptEN.exe --selftest` 自动渲染的真实界面）
 
 | 胶囊：待机 · 翻译中 · 听写中 · 完成 · 出错 | 输入与结果 |
 | --- | --- |
 | <img src="docs/screenshots/windows-capsules.png" width="266" alt="Windows 胶囊的五种状态" /> | <img src="docs/screenshots/windows-result.png" width="412" alt="Windows 输入框与翻译结果" /> |
+| **历史记录（逐条删除 · 一键清空）** | **空输入框（语音 / 粘贴 / 设置）** |
+| <img src="docs/screenshots/windows-history.png" width="412" alt="Windows 历史记录：逐条删除和一键清空" /> | <img src="docs/screenshots/windows-empty.png" width="412" alt="Windows 空输入框" /> |
 
 <details>
 <summary><b>操作演示 GIF · Logo 动画</b></summary>
