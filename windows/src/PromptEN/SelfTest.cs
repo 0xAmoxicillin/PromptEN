@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using System.Speech.Recognition;
 using PromptEN.App.Native;
 using PromptEN.App.Services;
 using PromptEN.App.Voice;
@@ -108,6 +109,16 @@ internal static class SelfTest
 
             // Non-visual sanity checks that need Windows.
             report.Add($"voice engine idle: {vm.Voice.Current == VoiceInputEngine.Phase.Idle}");
+            try
+            {
+                var sapi = new List<string>();
+                foreach (var r in SpeechRecognitionEngine.InstalledRecognizers()) sapi.Add(r.Culture.Name);
+                report.Add($"sapi recognizers: {(sapi.Count == 0 ? "(none)" : string.Join(", ", sapi))}");
+            }
+            catch (Exception ex)
+            {
+                report.Add($"sapi recognizers error: {ex.Message}");
+            }
             report.Add($"uia root: {System.Windows.Automation.AutomationElement.RootElement is not null}");
             report.Add($"dpapi roundtrip: {new Services.DpapiProtector().Unprotect(new Services.DpapiProtector().Protect("k")) == "k"}");
         }

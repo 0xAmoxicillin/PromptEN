@@ -56,7 +56,7 @@ public partial class CapsuleWindow : Window
         vm.PropertyChanged += OnViewModelChanged;
         settings.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(AppSettings.Skin) or nameof(AppSettings.VoiceHotkey)) UpdateVisuals();
+            if (e.PropertyName is nameof(AppSettings.Skin) or nameof(AppSettings.VoiceHotkey) or nameof(AppSettings.ShowMascot)) UpdateVisuals();
         };
         SourceInitialized += (_, _) =>
         {
@@ -132,6 +132,12 @@ public partial class CapsuleWindow : Window
         MicGlyph.Foreground = _vm.IsVoiceActive ? SkinBrushes.RoseBrush : SkinBrushes.DimText;
         MicKey.ToolTip = _vm.IsVoiceActive ? "结束并输入" : $"语音输入：说中文，直接输入译文（{badge}：按住说话，轻按一下免提）";
         SetAnimating(IsVisible && mood is CapsuleMood.Working or CapsuleMood.Listening);
+
+        // Clawd + baby crab above the capsule (hidden when the mascot setting is off).
+        Mascot.Visibility = Show(_settings.ShowMascot);
+        MascotRow.Height = _settings.ShowMascot ? new GridLength(22) : new GridLength(0);
+        Mascot.UpdateMood(mood);
+        Mascot.SetShown(IsVisible && _settings.ShowMascot);
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;

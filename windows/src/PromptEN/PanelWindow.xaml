@@ -241,7 +241,7 @@
               <CheckBox Content="✂️ 秒译后自动替换原文（终端、编辑器和其他软件都生效）" IsChecked="{Binding Settings.ReplaceOriginalOnQuickTranslate}" />
               <CheckBox Content="「切回粘贴」直接粘贴进原来的输入框" IsChecked="{Binding Settings.AutoPasteOnReturn}" />
               <TextBlock FontSize="10.5" TextWrapping="Wrap" Foreground="#80FFFFFF" Margin="0,4,0,0"
-                         Text="语音用的是 Windows 听写：请在 设置 › 隐私和安全性 › 语音 中打开「联机语音识别」，并在 语言 › 中文(简体) 里装好语音识别。" />
+                         Text="语音优先用 Windows 桌面语音识别（离线）；不可用时自动切到 Windows 听写。如提示语音包缺失，请在 设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项 安装「语音识别」，并在 隐私和安全性 › 语音 打开「联机语音识别」。" />
 
               <TextBlock Text="快捷键与行为" Style="{StaticResource SectionTitle}" />
               <Grid Margin="0,2">
@@ -254,6 +254,7 @@
                 <ComboBox Width="220" HorizontalAlignment="Right" ItemsSource="{x:Static svc:HotkeyPresets.Quick}" DisplayMemberPath="Label" SelectedValuePath="Id"
                           SelectedValue="{Binding Settings.QuickHotkey}" />
               </Grid>
+              <CheckBox Content="🦀 灵动岛顶栏 Claude Code 像素小螃蟹" IsChecked="{Binding Settings.ShowMascot}" />
               <CheckBox Content="⚡ 停笔 0.7s 静默预推理（按回车秒出结果）" IsChecked="{Binding Settings.EnableTypingPreFlight}" />
               <CheckBox Content="⚡ 慢节点双路竞速对冲（防卡顿抖动）" IsChecked="{Binding Settings.EnableHedgedRacing}" />
               <CheckBox Content="粘贴进输入框 (Ctrl+V) 立即自动互译" IsChecked="{Binding Settings.AutoTranslateOnPaste}" />

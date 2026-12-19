@@ -25,6 +25,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Desktop (SAPI) speech recognition: works offline in this unpackaged exe, unlike WinRT's
+         Windows.Media.SpeechRecognition which requires MSIX package identity on current Windows. -->
+    <PackageReference Include="System.Speech" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PromptEN.Core\PromptEN.Core.csproj" />
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\logo-small.png" />
