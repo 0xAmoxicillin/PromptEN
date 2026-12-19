@@ -100,7 +100,7 @@ PromptEN 不是单一的「中 → 英」翻译器：
 
 | 胶囊：待机 · 翻译中 · 听写中 · 完成 · 出错 | 输入与结果 |
 | --- | --- |
-| <img src="docs/screenshots/windows-capsules.png" width="266" alt="Windows 胶囊的五种状态" /> | <img src="docs/screenshots/windows-result.png" width="412" alt="Windows 输入框与翻译结果" /> |
+| <img src="docs/screenshots/windows-capsules-v12.png" width="266" alt="Windows 胶囊的五种状态" /> | <img src="docs/screenshots/windows-result.png" width="412" alt="Windows 输入框与翻译结果" /> |
 | **历史记录（逐条删除 · 一键清空）** | **空输入框（语音 / 粘贴 / 设置）** |
 | <img src="docs/screenshots/windows-history.png" width="412" alt="Windows 历史记录：逐条删除和一键清空" /> | <img src="docs/screenshots/windows-empty.png" width="412" alt="Windows 空输入框" /> |
 
