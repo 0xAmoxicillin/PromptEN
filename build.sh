@@ -2,14 +2,14 @@
 # Builds PromptEN.app
 #   ./build.sh                         this Mac's architecture -> ./PromptEN.app
 #   ARCHS="arm64 x86_64" ./build.sh    universal binary (what the GitHub release ships)
-#   VERSION=1.2.0 ./build.sh           overrides the VERSION file
+#   VERSION=1.2.1 ./build.sh           overrides the VERSION file
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="PromptEN"
 BUNDLE_ID="com.local.prompten.translator"
 MIN_MACOS="14.0"
-VERSION="${VERSION:-$(tr -d '[:space:]' < "$SCRIPT_DIR/VERSION" 2>/dev/null || echo 1.2.0)}"
+VERSION="${VERSION:-$(tr -d '[:space:]' < "$SCRIPT_DIR/VERSION" 2>/dev/null || echo 1.2.1)}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(git -C "$SCRIPT_DIR" rev-list --count HEAD 2>/dev/null || echo 1)}"
 ARCHS="${ARCHS:-$(uname -m)}"
 APP_BUNDLE="${APP_BUNDLE:-$SCRIPT_DIR/${APP_NAME}.app}"

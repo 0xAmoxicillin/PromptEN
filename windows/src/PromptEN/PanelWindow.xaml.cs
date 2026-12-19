@@ -28,7 +28,7 @@ public partial class PanelWindow : Window
         _vm = vm;
         _settings = settings;
         DataContext = vm;
-        VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.2.0");
+        VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.2.1");
 
         SourceChip.Click += (_, _) => OpenLanguageMenu(SourceChip, AppLanguageInfo.SourceChoices, () => _settings.SourceLanguage, l => _settings.SourceLanguage = l);
         TargetChip.Click += (_, _) => OpenLanguageMenu(TargetChip, AppLanguageInfo.TargetChoices, () => _settings.TargetLanguage, l => _settings.TargetLanguage = l);

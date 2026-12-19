@@ -32,6 +32,11 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 
 ---
 
+## 🆕 v1.2.1 修复
+
+- **🪟 Windows 语音输入修复**：Windows 版改用系统自带的桌面语音识别（`System.Speech` / SAPI，离线可用、无需 MSIX 打包），原来的 WinRT 听写作为兜底；秒译、按住右 Ctrl 说话、免提停顿 10 秒结束等交互不变。若提示缺少中文语音包，请在 **设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项** 安装「语音识别」。
+- **🦀 Windows 胶囊加入 Claude 像素小人**：与 macOS 同款的 Clawd + 小螃蟹在胶囊顶栏散步，跟随工作 / 听写 / 成功 / 失败状态变化，闲置会自动打盹；可在 Windows 设置里关闭「灵动岛顶栏 Claude Code 像素小螃蟹」。
+
 ## 🆕 v1.2.0 新功能
 
 | | |
@@ -90,11 +95,11 @@ PromptEN 不是单一的「中 → 英」翻译器：
 
 **🍎 macOS**
 
-| 迷你胶囊（v1.2.0 · 秒译剪贴板） | 展开输入条（智能互译 · 全语言） |
+| 迷你胶囊（v1.2.1 · 秒译剪贴板） | 展开输入条（智能互译 · 全语言） |
 | --- | --- |
-| <img src="docs/screenshots/capsule-v12.png" width="360" alt="PromptEN v1.2.0 迷你胶囊：秒译剪贴板" /> | <img src="docs/screenshots/input-v12.png" width="420" alt="PromptEN v1.2.0 展开输入条：智能互译，支持中→英与任意外语→中" /> |
-| **真实翻译结果（全语言 · 智能互译 · 中 → 英示例）** | **设置页 · 换肤（v1.2.0）** |
-| <img src="docs/screenshots/result-v12.png" width="420" alt="PromptEN v1.2.0 真实翻译结果：中文输入翻译成英文" /> | <img src="docs/screenshots/settings-v12-safe.png" width="420" alt="PromptEN v1.2.0 设置页：四套皮肤、Magpie 跟随与模型选择" /> |
+| <img src="docs/screenshots/capsule-v12.png" width="360" alt="PromptEN v1.2.1 迷你胶囊：秒译剪贴板" /> | <img src="docs/screenshots/input-v12.png" width="420" alt="PromptEN v1.2.1 展开输入条：智能互译，支持中→英与任意外语→中" /> |
+| **真实翻译结果（全语言 · 智能互译 · 中 → 英示例）** | **设置页 · 换肤（v1.2.1）** |
+| <img src="docs/screenshots/result-v12.png" width="420" alt="PromptEN v1.2.1 真实翻译结果：中文输入翻译成英文" /> | <img src="docs/screenshots/settings-v121-safe.png" width="420" alt="PromptEN v1.2.1 设置页：四套皮肤、Magpie 跟随与模型选择" /> |
 
 **🪟 Windows**（CI 里由 `PromptEN.exe --selftest` 自动渲染的真实界面）
 
@@ -152,7 +157,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 
 > macOS 14 及以上，Apple 芯片 / Intel 通用
 
-1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.2.0-macOS-universal.zip`，解压后把 `PromptEN.app` 拖进「应用程序」
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.2.1-macOS-universal.zip`，解压后把 `PromptEN.app` 拖进「应用程序」
 2. 首次打开若提示「无法验证开发者」（开源项目，未做 Apple 公证）：到 **系统设置 › 隐私与安全性** 底部点「仍要打开」，或执行
 
    ```bash
@@ -169,7 +174,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 
 > Windows 10 / 11，x64 或 ARM64（骁龙）
 
-1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.2.0-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.2.1-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
 2. 若出现 SmartScreen 提示：点「更多信息 › 仍要运行」（开源项目，暂无代码签名证书）
 3. 屏幕顶部出现灵动岛胶囊，托盘里有 PromptEN 图标
 4. 模型后端：本机没有 Magpie 时，第一次启动会自动打开设置页，选 **OpenAI 兼容 / Gemini / Claude** 并填入 API Key
