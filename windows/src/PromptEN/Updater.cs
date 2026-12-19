@@ -29,7 +29,7 @@ public sealed class Updater
 
     public event Action? Changed;
 
-    public string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.2.1";
+    public string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.3.0";
     public string Status => _status;
     public bool StatusIsError => _error;
     public bool IsBusy => _busy;
@@ -40,7 +40,7 @@ public sealed class Updater
     private static HttpClient CreateHttp()
     {
         var c = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("PromptEN-Updater/1.2.1");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("PromptEN-Updater/1.3.0");
         c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return c;
     }
