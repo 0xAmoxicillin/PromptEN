@@ -26,8 +26,7 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 
 <div align="center">
 
-<sub>🎬 <b>v1.2 宣传片（72 秒 · 带旁白 · 真实 Claude Code 实机演示）</b>：海外 Agent 用中文效果差、切豆包翻译太麻烦？<b>全语言支持</b>的 PromptEN 来解决——中文写需求 → 秒译原地替换 → 直译 / 增强面板 → 按住右 ⌥ 语音输入 → 历史记录 → 四套皮肤<br/>
-▶️ 原片：<a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4"><b>1080p60</b></a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4">4K 版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4">⚡ 54 秒燃版</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-4K.mp4">燃版 4K</a> · <a href="https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4">🎞 4 分半完整演示</a></sub>
+<sub>🎬 <b>v1.2 宣传片（72 秒 · 带旁白 · 真实 Claude Code 实机演示）</b>：海外 Agent 用中文效果差、切豆包翻译太麻烦？<b>全语言支持</b>的 PromptEN 来解决——中文写需求 → 秒译原地替换 → 直译 / 增强面板 → 按住右 ⌥ 语音输入 → 历史记录 → 四套皮肤</sub>
 
 </div>
 
@@ -86,16 +85,6 @@ PromptEN 不是单一的「中 → 英」翻译器：
 - **多后端**：Magpie 局域网网关自动发现（离线回退 `127.0.0.1`）· 任意 OpenAI 兼容中转 · Gemini · Claude
 - **4 套皮肤**：黑曜石 / 熔金 / 极光 / 霓虹，macOS 与 Windows 共用同一套配色
 - **轻**：macOS 版纯 Swift + AppKit/SwiftUI、零第三方依赖；Windows 版 .NET 10 WPF 单文件 exe；两端共用同一份提示词（由脚本从 Swift 源码生成，CI 校验一致）
-
-## 🎬 宣传片与操作视频
-
-顶部是 72 秒 **v1.2 宣传片**（片头讲开发背景痛点 + 全语言支持，全程真实 Claude Code 实机录屏）；以下为各清晰度原片与更多视频：
-
-| 视频 | 时长 | 下载 |
-| --- | --- | --- |
-| 🎬 v1.2 宣传片（真实 Claude Code 实机演示 · 全语言支持 · 痛点开场 · 旁白配音） | 72 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4) |
-| ⚡ v1.2 燃版（1.35× 快剪 · 更短更带感） | 54 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-4K.mp4) |
-| 🎞 完整操作演示（v1.1.0，Claude Code 多轮实操） | 4 分 28 秒 | [1080p60](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-4K.mp4) |
 
 ## 界面截图
 
@@ -306,7 +295,7 @@ PromptEN/
 - **History & skins** — load / copy / delete / clear history entries, 4 skins, agent-specific prompt rules, `CodeLiteralShield` for code blocks, streaming with hedged requests, Magpie LAN gateway / any OpenAI-compatible relay / Gemini / Claude.
 - macOS + Windows (x64 / ARM64) · MIT open source · keys live in the macOS Keychain / Windows DPAPI · no telemetry.
 
-Download: [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) · Videos: [72 s v1.2 promo](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-1080p60.mp4) · [4K](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Promo-4K.mp4) · [54 s hype cut](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.2.0/PromptEN-v1.2-Hype-1080p60.mp4) · [full walkthrough](https://github.com/0xAmoxicillin/PromptEN/releases/download/v1.1.0/PromptEN-Demo-Full-1080p60.mp4)
+Download: [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest)
 
 ## Star History
 
