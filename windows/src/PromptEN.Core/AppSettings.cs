@@ -94,6 +94,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     public bool EnableHedgedRacing { get => _enableHedgedRacing; set => Set(ref _enableHedgedRacing, value); }
     private bool _showMascot = true;
     public bool ShowMascot { get => _showMascot; set => Set(ref _showMascot, value); }
+    private bool _autoCheckUpdates = true;
+    public bool AutoCheckUpdates { get => _autoCheckUpdates; set => Set(ref _autoCheckUpdates, value); }
     private bool _autoHideOnBlur;
     public bool AutoHideOnBlur { get => _autoHideOnBlur; set => Set(ref _autoHideOnBlur, value); }
     private bool _autoTranslateOnPaste = true;

@@ -18,7 +18,7 @@ MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
 SOURCES=(MagpieDiscovery Models VoiceInput VoiceTrigger TextInjector APIClient HotkeyManager TranslatorViewModel
-         BrandLogo DynamicIslandMascotView VoiceUI Views AppMain)
+         BrandLogo DynamicIslandMascotView VoiceUI Views Updater AppMain)
 SOURCE_FILES=()
 for s in $SOURCES; do SOURCE_FILES+=("$SCRIPT_DIR/Sources/$s.swift"); done
 

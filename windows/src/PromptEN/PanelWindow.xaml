@@ -243,6 +243,14 @@
               <TextBlock FontSize="10.5" TextWrapping="Wrap" Foreground="#80FFFFFF" Margin="0,4,0,0"
                          Text="语音优先用 Windows 桌面语音识别（离线）；不可用时自动切到 Windows 听写。如提示语音包缺失，请在 设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项 安装「语音识别」，并在 隐私和安全性 › 语音 打开「联机语音识别」。" />
 
+              <TextBlock Text="更新" Style="{StaticResource SectionTitle}" />
+              <Grid Margin="0,2">
+                <TextBlock Text="{Binding UpdateVersionText}" Style="{StaticResource RowLabel}" VerticalAlignment="Center" />
+                <Button x:Name="UpdateKey" Style="{StaticResource PillButton}" Content="{Binding UpdateButtonText}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+              </Grid>
+              <TextBlock Text="{Binding UpdateStatus}" FontSize="10.5" TextWrapping="Wrap" Foreground="#80FFFFFF" Margin="0,2,0,0" />
+              <CheckBox Content="启动时自动检查更新（自动下载并提示重启安装）" IsChecked="{Binding Settings.AutoCheckUpdates}" />
+
               <TextBlock Text="快捷键与行为" Style="{StaticResource SectionTitle}" />
               <Grid Margin="0,2">
                 <TextBlock Text="展开输入框" Style="{StaticResource RowLabel}" />

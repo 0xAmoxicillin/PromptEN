@@ -165,6 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if viewModel.surfaceMode == .compactWindow {
             activateAndFocusPanel()
         }
+        UpdateManager.shared.autoCheckIfNeeded(settings: settings)
     }
 
     // MARK: - Edit & Window Menu (Cmd+C / Cmd+V / Cmd+A / Cmd+Z / Cmd+W Hide / Cmd+Q Quit)
@@ -413,6 +414,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contextMenu.addItem(withTitle: "秒译剪贴板 · 替换原文 (⌘⇧R)", action: #selector(silentTranslateFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "语音输入：说中文直接输入译文 (\(settings.voiceHotkey.shortBadge))", action: #selector(voiceFromMenu), keyEquivalent: "")
         contextMenu.addItem(NSMenuItem.separator())
+        contextMenu.addItem(withTitle: "检查更新...", action: #selector(checkUpdatesFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "接口与快捷键设置...", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
         contextMenu.addItem(withTitle: "彻底隐藏窗口 (⌘W)", action: #selector(hideCompletelyFromMenu), keyEquivalent: "")
         contextMenu.addItem(NSMenuItem.separator())
@@ -468,6 +470,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         viewModel.activeTab = .settings
         viewModel.surfaceMode = .compactWindow
         activateAndFocusPanel()
+    }
+
+    @objc private func checkUpdatesFromMenu() {
+        openSettingsFromMenu()
+        UpdateManager.shared.check(manual: true)
     }
 
     @objc private func hideCompletelyFromMenu() {

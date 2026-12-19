@@ -27,6 +27,7 @@ struct LogicTests {
         prompts()
         hotkeys()
         textCleanup()
+        updater()
         print("\(passed) passed, \(failures) failed")
         exit(failures == 0 ? 0 : 1)
     }
@@ -105,5 +106,15 @@ struct LogicTests {
         equal(shield.restore(in: "Explain:\n[[CODE_BLOCK_0]]\nThanks"), "Explain:\n\(code)\nThanks", "restore")
         let pair = ResolvedLanguagePair(detectedSource: .zhHans, target: .enUS, customLanguageName: "")
         equal(PrePostAccelerator.postprocessOutput("Translation: \"Run the tests.\"", pair: pair, originalSource: "跑一下测试"), "Run the tests.", "postprocess")
+    }
+
+    static func updater() {
+        equal(UpdateManager.normalize("v1.2.2"), "1.2.2", "normalize version")
+        equal(UpdateManager.compareVersions("1.2.2", "1.2.1"), 1, "newer patch")
+        equal(UpdateManager.compareVersions("1.2.1", "1.2.10"), -1, "numeric version compare")
+        equal(UpdateManager.compareVersions("v1.2.1", "1.2.1"), 0, "same version")
+        let sums = "abc123  PromptEN-1.2.2-macOS-universal.zip\nfff  SHA256SUMS.txt\n"
+        equal(UpdateManager.checksum(for: "PromptEN-1.2.2-macOS-universal.zip", in: sums), "abc123", "checksum lookup")
+        check(UpdateManager.checksum(for: "missing.zip", in: sums) == nil, "checksum missing")
     }
 }

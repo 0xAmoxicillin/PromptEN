@@ -90,6 +90,7 @@ PromptEN 不是单一的「中 → 英」翻译器：
 - **多后端**：Magpie 局域网网关自动发现（离线回退 `127.0.0.1`）· 任意 OpenAI 兼容中转 · Gemini · Claude
 - **4 套皮肤**：黑曜石 / 熔金 / 极光 / 霓虹，macOS 与 Windows 共用同一套配色
 - **轻**：macOS 版纯 Swift + AppKit/SwiftUI、零第三方依赖；Windows 版 .NET 10 WPF 单文件 exe；两端共用同一份提示词（由脚本从 Swift 源码生成，CI 校验一致）
+- **🔄 应用内自动更新**：启动时自动检查 GitHub Releases（可在设置里关闭或手动点「检查更新」），发现新版本自动下载并做 SHA-256 校验，弹窗提示一键重启完成更新；macOS 与 Windows 都支持
 
 ## 界面截图
 

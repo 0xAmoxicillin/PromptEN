@@ -588,6 +588,10 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(showClaudeMascot, forKey: "showClaudeMascot") }
     }
 
+    @Published var autoCheckUpdates: Bool {
+        didSet { defaults.set(autoCheckUpdates, forKey: "autoCheckUpdates") }
+    }
+
     @Published var autoHideOnBlur: Bool {
         didSet { defaults.set(autoHideOnBlur, forKey: "autoHideOnBlur") }
     }
@@ -689,6 +693,7 @@ final class AppSettings: ObservableObject {
         self.enableTypingPreFlight = defaults.object(forKey: "enableTypingPreFlight") as? Bool ?? true
         self.enableHedgedRacing = defaults.object(forKey: "enableHedgedRacing") as? Bool ?? true
         self.showClaudeMascot = defaults.object(forKey: "showClaudeMascot") as? Bool ?? true
+        self.autoCheckUpdates = defaults.object(forKey: "autoCheckUpdates") as? Bool ?? true
         self.autoHideOnBlur = defaults.object(forKey: "autoHideOnBlur") as? Bool ?? false
 
         self.autoTranslateOnPaste = defaults.object(forKey: "autoTranslateOnPaste") as? Bool ?? true

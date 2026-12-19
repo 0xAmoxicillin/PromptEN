@@ -1141,6 +1141,8 @@ struct FloatingMainView: View {
 
                 VoiceAndReplaceSettingsSection(settings: settings)
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+                UpdateSettingsSection(settings: settings)
+                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
                 VStack(alignment: .leading, spacing: 7) {
                     HStack {
                         Text("展开小框快捷键")
@@ -1399,5 +1401,56 @@ extension View {
                 )
             }
         )
+    }
+}
+
+// MARK: - Update Settings (auto-update via GitHub Releases)
+
+private struct UpdateSettingsSection: View {
+    @ObservedObject var settings: AppSettings
+    @ObservedObject var updater: UpdateManager = .shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 6) {
+                Text("更新")
+                    .font(.system(size: 11.5))
+                    .foregroundColor(.white.opacity(0.8))
+                Text("v\(PromptENVersion.current)")
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundColor(.white.opacity(0.35))
+                Spacer()
+                Button(updater.buttonTitle) {
+                    if updater.canInstall { updater.installAndRestart() } else { updater.check(manual: true) }
+                }
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(updater.canInstall ? ObsidianTheme.emerald : .white.opacity(0.9))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(updater.canInstall ? ObsidianTheme.emerald.opacity(0.16) : Color.white.opacity(0.09)))
+                .buttonStyle(.plain)
+                .panelControl()
+                .disabled(updater.isBusy)
+                .opacity(updater.isBusy ? 0.55 : 1)
+            }
+            if let status = updater.statusText {
+                HStack(spacing: 6) {
+                    Text(status)
+                        .font(.system(size: 10.5))
+                        .foregroundColor(updater.statusIsError ? ObsidianTheme.coral : .white.opacity(0.55))
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if updater.statusIsError {
+                        Button("打开发布页") { updater.openReleasesPage() }
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundColor(ObsidianTheme.accentStart)
+                            .buttonStyle(.plain)
+                            .panelControl()
+                    }
+                }
+            }
+            Toggle("启动时自动检查更新（自动下载并提示重启安装）", isOn: $settings.autoCheckUpdates)
+                .font(.system(size: 11.5))
+        }
     }
 }

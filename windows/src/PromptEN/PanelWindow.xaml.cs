@@ -61,6 +61,7 @@ public partial class PanelWindow : Window
             FocusInput();
         };
         TestKey.Click += (_, _) => _vm.TestConnection();
+        UpdateKey.Click += (_, _) => _vm.UpdateAction();
         HideAllKey.Click += (_, _) => HideRequested?.Invoke();
         QuitKey.Click += (_, _) => ((App)Application.Current).Quit();
         DragArea.MouseLeftButtonDown += (_, e) =>

@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 SOURCES=(MagpieDiscovery Models VoiceInput VoiceTrigger TextInjector APIClient HotkeyManager TranslatorViewModel
-         BrandLogo DynamicIslandMascotView VoiceUI Views)
+         BrandLogo DynamicIslandMascotView VoiceUI Views Updater)
 FILES=()
 for s in $SOURCES; do FILES+=("$ROOT/Sources/$s.swift"); done
 echo "==> Compiling logic tests"

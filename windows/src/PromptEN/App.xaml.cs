@@ -90,6 +90,7 @@ public partial class App : Application
             Vm.ShowFirstRunHintIfNeeded();
         }
         Vm.Prewarm();
+        Vm.AutoCheckUpdatesIfNeeded();
     }
 
     /// A second launch only asks the running one to show its panel.

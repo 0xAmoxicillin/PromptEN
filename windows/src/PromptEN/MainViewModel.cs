@@ -44,6 +44,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public HistoryStore History { get; }
     public ObservableCollection<TranslationHistoryItem> HistoryItems { get; } = [];
     public VoiceInputEngine Voice { get; }
+    public Updater Updater { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action? RequestShowPanel, RequestCollapse, RequestHideAll, VoiceSessionEnded;
@@ -58,6 +59,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _api = api ?? ApiClient.Shared;
         Voice = new VoiceInputEngine(dispatcher);
         Voice.Partial += OnVoicePartial;
+        Updater = new Updater(dispatcher);
+        Updater.Changed += () =>
+        {
+            Raise(nameof(UpdateButtonText));
+            Raise(nameof(UpdateStatus));
+            Raise(nameof(UpdateStatusIsError));
+            Raise(nameof(UpdateBusy));
+            Raise(nameof(UpdateCanInstall));
+        };
         _capsuleReset = new DispatcherTimer(DispatcherPriority.Normal, dispatcher);
         _capsuleReset.Tick += (_, _) =>
         {
@@ -588,6 +598,23 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (Mood == CapsuleMood.Listening) SetCapsule(CapsuleMood.Idle, null);
         VoiceSessionEnded?.Invoke();
     }
+
+    // ------------------------------------------------------------------ app updates
+
+    public string UpdateVersionText => $"当前版本 v{Updater.CurrentVersion}";
+    public string UpdateButtonText => Updater.ButtonText;
+    public string UpdateStatus => Updater.Status;
+    public bool UpdateStatusIsError => Updater.StatusIsError;
+    public bool UpdateBusy => Updater.IsBusy;
+    public bool UpdateCanInstall => Updater.CanInstall;
+
+    public void UpdateAction()
+    {
+        if (Updater.CanInstall) Updater.InstallAndRestart();
+        else _ = Updater.CheckAsync(manual: true);
+    }
+
+    public void AutoCheckUpdatesIfNeeded() => Updater.AutoCheckIfNeeded(Settings);
 
     // ------------------------------------------------------------------ misc actions
 
