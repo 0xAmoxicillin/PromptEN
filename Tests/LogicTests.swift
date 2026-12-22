@@ -140,7 +140,15 @@ struct LogicTests {
         check(VoiceHotkeyPreset.optSpace.carbonKeyAndModifiers?.keyCode == UInt32(kVK_Space), "⌥Space key")
         check(VoiceHotkeyPreset.optSpace.carbonKeyAndModifiers?.modifiers == UInt32(optionKey), "⌥Space modifiers")
         equal(VoiceHotkeyPreset(rawValue: "right_option"), .rightOption, "raw value")
-        equal(CapsuleMetrics.width, 246, "capsule width")
+        equal(QuickHotkeyPreset.cmdShiftR.carbonKeyAndModifiers?.keyCode, UInt32(kVK_ANSI_R), "⌘⇧R key")
+        check(QuickHotkeyPreset.disabled.carbonKeyAndModifiers == nil, "disabled quick hotkey")
+        equal(ScreenshotHotkeyPreset.ctrlOptS.carbonKeyAndModifiers?.keyCode, UInt32(kVK_ANSI_S), "⌃⌥S screenshot key")
+        equal(ScreenshotHotkeyPreset.ctrlOptS.carbonKeyAndModifiers?.modifiers, UInt32(controlKey | optionKey), "⌃⌥S screenshot modifiers")
+        check(ScreenshotHotkeyPreset.disabled.carbonKeyAndModifiers == nil, "disabled screenshot hotkey")
+        for preset in ScreenshotHotkeyPreset.allCases where preset != .disabled {
+            check(preset.carbonKeyAndModifiers != nil, "screenshot preset \(preset.rawValue) has a key")
+        }
+        equal(CapsuleMetrics.width, 274, "capsule width")
     }
 
     static func textCleanup() {

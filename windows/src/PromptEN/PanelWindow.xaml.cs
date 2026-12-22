@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using PromptEN.App.Services;
 using PromptEN.Core;
 
 namespace PromptEN.App;
@@ -29,7 +30,7 @@ public partial class PanelWindow : Window
         _vm = vm;
         _settings = settings;
         DataContext = vm;
-        VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.3.0");
+        VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.4.0");
 
         SourceChip.Click += (_, _) => OpenLanguageMenu(SourceChip, AppLanguageInfo.SourceChoices, () => _settings.SourceLanguage, l => _settings.SourceLanguage = l);
         TargetChip.Click += (_, _) => OpenLanguageMenu(TargetChip, AppLanguageInfo.TargetChoices, () => _settings.TargetLanguage, l => _settings.TargetLanguage = l);
@@ -307,6 +308,8 @@ public partial class PanelWindow : Window
         MicKey.Foreground = voiceHere ? SkinBrushes.RoseBrush : KeyIdle;
 
         var hasInput = _vm.SourceText.Trim().Length > 0;
+        var shotBadge = HotkeyPresets.ShortBadge(HotkeyPresets.Find(HotkeyPresets.Screenshot, _settings.ScreenshotHotkey));
+        ShotKey.ToolTip = $"截图翻译：框选屏幕上无法复制的文字，OCR 后自动翻译 ({shotBadge})";
         var pair = _vm.IsTranslating || _vm.HasResult ? _vm.LastResolvedPair : _vm.LivePair;
         var custom = _settings.CustomLanguageName;
         SourceChip.Content = (_settings.SourceLanguage == AppLanguage.Auto && hasInput

@@ -264,6 +264,11 @@
                 <ComboBox Width="220" HorizontalAlignment="Right" ItemsSource="{x:Static svc:HotkeyPresets.Quick}" DisplayMemberPath="Label" SelectedValuePath="Id"
                           SelectedValue="{Binding Settings.QuickHotkey}" />
               </Grid>
+              <Grid Margin="0,2">
+                <TextBlock Text="截图翻译（OCR）" Style="{StaticResource RowLabel}" />
+                <ComboBox Width="220" HorizontalAlignment="Right" ItemsSource="{x:Static svc:HotkeyPresets.Screenshot}" DisplayMemberPath="Label" SelectedValuePath="Id"
+                          SelectedValue="{Binding Settings.ScreenshotHotkey}" />
+              </Grid>
               <CheckBox Content="🦀 灵动岛顶栏 Claude Code 像素小螃蟹" IsChecked="{Binding Settings.ShowMascot}" />
               <CheckBox Content="⚡ 停笔 0.7s 静默预推理（按回车秒出结果）" IsChecked="{Binding Settings.EnableTypingPreFlight}" />
               <CheckBox Content="⚡ 慢节点双路竞速对冲（防卡顿抖动）" IsChecked="{Binding Settings.EnableHedgedRacing}" />

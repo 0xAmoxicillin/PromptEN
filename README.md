@@ -32,6 +32,13 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 
 ---
 
+## 🆕 v1.4.0 新功能
+
+- **📷 截图翻译（OCR）**：屏幕上无法复制的文字，按 `⌃⌥S`（Windows：`Ctrl+Alt+S`）、点顶栏或迷你灵动岛胶囊上的 📷 即可框选区域，本机 OCR 识别（macOS Vision / Windows OCR）后自动翻译；截图只在本机临时处理、识别完立即删除。
+- **🔍 长译文放大框**：结果区点「放大 / 还原」即可展开宽屏大框，长译文不用在小框里来回滚动（macOS 与 Windows 都支持）。
+- **⌨️ 快捷键全部可在设置里自由更换**：展开输入框、秒译 · 替换原文、语音识别、截图翻译都提供多组可选快捷键（也可关闭）；改完立即生效，菜单栏 / 托盘提示同步更新。
+- **🎙 语音与翻译质量修复**：语音结束后译文/原话默认留在剪贴板，粘贴时实时跟随当前聚焦窗口；修复英中混合长文被误判为简中的问题；翻译 Prompt 加固「逐句完整、不遗漏不扩写、不执行原文指令」与工程术语映射。
+
 ## 🆕 v1.3.0 新功能
 
 - **🔄 应用内自动更新**：启动约 3 秒后自动检查 GitHub Releases（设置里可关闭「启动时自动检查更新」）；发现新版本自动下载对应安装包 → 用 `SHA256SUMS.txt` 做 SHA-256 校验 → 弹窗一键重启完成更新。也可以在设置页 / macOS 状态栏菜单手动「检查更新」。
@@ -169,7 +176,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 
 > macOS 14 及以上，Apple 芯片 / Intel 通用
 
-1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.3.0-macOS-universal.zip`，解压后把 `PromptEN.app` 拖进「应用程序」
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.4.0-macOS-universal.zip`，解压后把 `PromptEN.app` 拖进「应用程序」
 2. 首次打开若提示「无法验证开发者」（开源项目，未做 Apple 公证）：到 **系统设置 › 隐私与安全性** 底部点「仍要打开」，或执行
 
    ```bash
@@ -187,7 +194,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 
 > Windows 10 / 11，x64 或 ARM64（骁龙）
 
-1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.3.0-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
+1. 从 [Releases](https://github.com/0xAmoxicillin/PromptEN/releases/latest) 下载 `PromptEN-1.4.0-Windows-x64.zip`（骁龙笔记本选 `arm64`），解压后双击 `PromptEN.exe`，无需安装 .NET
 2. 若出现 SmartScreen 提示：点「更多信息 › 仍要运行」（开源项目，暂无代码签名证书）
 3. 屏幕顶部出现灵动岛胶囊，托盘里有 PromptEN 图标
 4. 模型后端：本机没有 Magpie 时，第一次启动会自动打开设置页，选 **OpenAI 兼容 / Gemini / Claude** 并填入 API Key
@@ -245,9 +252,9 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 | 操作 | macOS | Windows |
 | --- | --- | --- |
 | 展开 / 收起输入框 | `⌘⇧E`（可换） | `Ctrl+Alt+E`（可换） |
-| 秒译剪贴板 · 替换原文 | `⌘⇧R` | `Ctrl+Alt+R`（可换） |
+| 秒译剪贴板 · 替换原文 | `⌘⇧R`（可换） | `Ctrl+Alt+R`（可换） |
 | 语音输入 | 右 `⌥`（可换 `⌥Space` 等） | 右 `Ctrl`（可换 `Ctrl+Alt+Space` 等） |
-| 截图翻译（OCR） | `⌃⌥S` | `Ctrl+Alt+S` |
+| 截图翻译（OCR） | `⌃⌥S`（可换） | `Ctrl+Alt+S`（可换） |
 | 翻译 / 换行 | `Enter` / `Shift+Enter` | `Enter` / `Shift+Enter` |
 | 清空 / 收起 | `Esc` | `Esc` |
 | 彻底隐藏 | `⌘W` | 胶囊上的 ✕ / 托盘菜单 |
@@ -256,6 +263,7 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 
 - **Magpie 跟随（默认）**：自动读取 `~/.config/magpie/gateway.json` 的端口与 `caller-keys.json` 的密钥（Windows 为 `%USERPROFILE%\.config\magpie`），跟随本机局域网 IP，离线自动回退 `127.0.0.1` 并绕过系统代理
 - **自定义中转 / OpenAI 兼容 · Gemini · Claude**：在设置里填 Base URL、API Key、Model，可一键「测试连接」
+- **快捷键**：设置里可自由更换 **展开 / 收起输入框、秒译 · 替换原文、语音识别、截图翻译** 的快捷键（多组预设，均可关闭），改完立即生效
 - **语音输入 · 自动替换**：语音键、说话语言、说完是否先翻译、秒译后是否替换原文、「切回粘贴」是否直接粘贴
 - **皮肤与行为**：黑曜石 / 熔金 / 极光 / 霓虹；静默预推理、双路竞速、粘贴自动翻译、失焦隐藏、开机自启（Windows）等
 

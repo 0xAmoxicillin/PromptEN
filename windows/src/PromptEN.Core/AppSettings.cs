@@ -74,6 +74,8 @@ public sealed class AppSettings : INotifyPropertyChanged
     public string QuickHotkey { get => _quickHotkey; set => Set(ref _quickHotkey, value); }
     private string _voiceHotkey = "right_ctrl";
     public string VoiceHotkey { get => _voiceHotkey; set => Set(ref _voiceHotkey, value); }
+    private string _screenshotHotkey = "ctrl_alt_s";
+    public string ScreenshotHotkey { get => _screenshotHotkey; set => Set(ref _screenshotHotkey, value); }
 
     // ---- voice input & replace-in-place
     private string _voiceLocale = "zh-CN";

@@ -412,17 +412,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         contextMenu = NSMenu()
-        contextMenu.addItem(withTitle: "展开输入互译小框 (\(settings.hotkeyPreset.shortBadge))", action: #selector(openExpandedFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "展开输入互译小框", action: #selector(openExpandedFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "显示为迷你灵动岛胶囊", action: #selector(showMiniCapsuleFromMenu), keyEquivalent: "")
-        contextMenu.addItem(withTitle: "秒译剪贴板 · 替换原文 (⌘⇧R)", action: #selector(silentTranslateFromMenu), keyEquivalent: "")
-        contextMenu.addItem(withTitle: "语音输入：说中文直接输入译文 (\(settings.voiceHotkey.shortBadge))", action: #selector(voiceFromMenu), keyEquivalent: "")
-        contextMenu.addItem(withTitle: "截图翻译：框选屏幕文字 (⌃⌥S)", action: #selector(screenshotFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "秒译剪贴板 · 替换原文", action: #selector(silentTranslateFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "语音输入：说中文直接输入译文", action: #selector(voiceFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "截图翻译：框选屏幕文字", action: #selector(screenshotFromMenu), keyEquivalent: "")
         contextMenu.addItem(NSMenuItem.separator())
         contextMenu.addItem(withTitle: "检查更新...", action: #selector(checkUpdatesFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "接口与快捷键设置...", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
         contextMenu.addItem(withTitle: "彻底隐藏窗口 (⌘W)", action: #selector(hideCompletelyFromMenu), keyEquivalent: "")
         contextMenu.addItem(NSMenuItem.separator())
         contextMenu.addItem(withTitle: "退出 PromptEN", action: #selector(quitApp), keyEquivalent: "q")
+        updateContextMenuTitles()
+    }
+
+    /// Keeps the shortcut badges in the menu-bar menu in step with settings.
+    private func updateContextMenuTitles() {
+        guard contextMenu.items.count >= 5 else { return }
+        contextMenu.items[0].title = "展开输入互译小框 (\(settings.hotkeyPreset.shortBadge))"
+        contextMenu.items[2].title = "秒译剪贴板 · 替换原文 (\(settings.quickHotkey.shortBadge))"
+        contextMenu.items[3].title = "语音输入：说中文直接输入译文 (\(settings.voiceHotkey.shortBadge))"
+        contextMenu.items[4].title = "截图翻译：框选屏幕文字 (\(settings.screenshotHotkey.shortBadge))"
     }
 
     @objc private func statusBarClicked(_ sender: NSStatusBarButton) {
@@ -691,7 +701,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         HotkeyManager.shared.register(
             preset: settings.hotkeyPreset,
-            enableQuickClipboardHotkey: settings.enableQuickClipboardHotkey
+            quick: settings.quickHotkey,
+            voice: settings.voiceHotkey,
+            screenshot: settings.screenshotHotkey
         )
 
         configureVoiceTrigger()
@@ -699,9 +711,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             guard let self = self else { return }
             HotkeyManager.shared.register(
                 preset: self.settings.hotkeyPreset,
-                enableQuickClipboardHotkey: self.settings.enableQuickClipboardHotkey
+                quick: self.settings.quickHotkey,
+                voice: self.settings.voiceHotkey,
+                screenshot: self.settings.screenshotHotkey
             )
             self.configureVoiceTrigger()
+            self.updateContextMenuTitles()
         }
     }
 }

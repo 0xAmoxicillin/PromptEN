@@ -74,17 +74,17 @@ final class HotkeyManager {
 
     func register(
         preset: HotkeyPreset,
-        enableQuickClipboardHotkey: Bool,
-        voice: VoiceHotkeyPreset = AppSettings.shared.voiceHotkey
+        quick: QuickHotkeyPreset,
+        voice: VoiceHotkeyPreset = AppSettings.shared.voiceHotkey,
+        screenshot: ScreenshotHotkeyPreset = AppSettings.shared.screenshotHotkey
     ) {
         unregisterAll()
 
         if let combo = preset.carbonKeyAndModifiers {
             toggleHotKeyRef = registerCombo(combo, id: 1)
         }
-        if enableQuickClipboardHotkey {
-            // Cmd + Shift + R: 秒译 — translate the clipboard and replace the original in place
-            quickClipboardHotKeyRef = registerCombo((UInt32(kVK_ANSI_R), UInt32(cmdKey | shiftKey)), id: 2)
+        if let combo = quick.carbonKeyAndModifiers {
+            quickClipboardHotKeyRef = registerCombo(combo, id: 2)
         }
         if let combo = voice.carbonKeyAndModifiers {
             voiceHotKeyRef = registerCombo(combo, id: 3)
@@ -92,8 +92,9 @@ final class HotkeyManager {
         } else {
             voiceHotkeyRegistered = false
         }
-        // Ctrl + Option + S: 截图翻译
-        screenshotHotKeyRef = registerCombo((UInt32(kVK_ANSI_S), UInt32(controlKey | optionKey)), id: 4)
+        if let combo = screenshot.carbonKeyAndModifiers {
+            screenshotHotKeyRef = registerCombo(combo, id: 4)
+        }
     }
 
     private func registerCombo(_ combo: (keyCode: UInt32, modifiers: UInt32), id: UInt32) -> EventHotKeyRef? {

@@ -69,7 +69,7 @@ public partial class App : Application
         {
             switch (args.PropertyName)
             {
-                case nameof(AppSettings.ToggleHotkey) or nameof(AppSettings.QuickHotkey) or nameof(AppSettings.VoiceHotkey):
+                case nameof(AppSettings.ToggleHotkey) or nameof(AppSettings.QuickHotkey) or nameof(AppSettings.VoiceHotkey) or nameof(AppSettings.ScreenshotHotkey):
                     RegisterHotkeys();
                     break;
                 case nameof(AppSettings.LaunchAtStartup):
@@ -148,8 +148,7 @@ public partial class App : Application
         var voice = HotkeyPresets.Find(HotkeyPresets.Voice, Settings.VoiceHotkey);
         _voiceKey.Enabled = voice.Id == "right_ctrl";
         Register(HotkeyVoice, voice);
-        // Fixed shortcut Ctrl+Alt+S: 截图翻译 (frame a region, OCR it, translate).
-        if (!_messages.Register(HotkeyScreenshot, Win32.MOD_CONTROL | Win32.MOD_ALT, 0x53)) taken.Add("Ctrl+Alt+S");
+        Register(HotkeyScreenshot, HotkeyPresets.Find(HotkeyPresets.Screenshot, Settings.ScreenshotHotkey));
         if (taken.Count > 0) _tray?.Notify($"快捷键 {string.Join("、", taken)} 已被其他程序占用，可在设置里换一个。");
     }
 

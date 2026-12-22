@@ -35,6 +35,17 @@ public static class HotkeyPresets
         new("disabled", "关闭", 0, 0),
     ];
 
+    /// Screenshot OCR translation shortcuts; the list avoids Ctrl+Shift+S (Save As) and other common ones.
+    public static readonly HotkeyPreset[] Screenshot =
+    [
+        new("ctrl_alt_s", "Ctrl + Alt + S（推荐）", MOD_CONTROL | MOD_ALT, 0x53),
+        new("ctrl_shift_x", "Ctrl + Shift + X", MOD_CONTROL | MOD_SHIFT, 0x58),
+        new("ctrl_alt_x", "Ctrl + Alt + X", MOD_CONTROL | MOD_ALT, 0x58),
+        new("alt_shift_s", "Alt + Shift + S", MOD_ALT | MOD_SHIFT, 0x53),
+        new("ctrl_shift_2", "Ctrl + Shift + 2", MOD_CONTROL | MOD_SHIFT, 0x32),
+        new("disabled", "关闭", 0, 0),
+    ];
+
     /// Records, not tuples: WPF binds to properties, and tuple members are fields.
     public static readonly VoiceLocale[] VoiceLocales =
     [

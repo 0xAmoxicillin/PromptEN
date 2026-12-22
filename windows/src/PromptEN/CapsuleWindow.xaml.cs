@@ -11,7 +11,7 @@ using PromptEN.Core;
 
 namespace PromptEN.App;
 
-/// The dynamic island: 秒译 | 🎙 | ✎ | ✕. Never takes keyboard focus, so a click leaves the user's
+/// The dynamic island: 秒译 | 📷 | 🎙 | ✎ | ✕. Never takes keyboard focus, so a click leaves the user's
 /// terminal or editor focused and the replace / dictation keystrokes land there.
 public partial class CapsuleWindow : Window
 {
@@ -37,6 +37,7 @@ public partial class CapsuleWindow : Window
         Spinner.RenderTransform = _spinnerRotation;
 
         PrimaryKey.Click += (_, _) => { if (!_dragging) _vm.CapsulePrimaryTapped(); };
+        ShotKey.Click += (_, _) => _vm.RequestScreenshotTranslation();
         MicKey.Click += (_, _) => _vm.ToggleVoice(intoPanel: false);
         ComposeKey.Click += (_, _) => ComposeRequested?.Invoke();
         CloseKey.Click += (_, _) =>
@@ -56,7 +57,8 @@ public partial class CapsuleWindow : Window
         vm.PropertyChanged += OnViewModelChanged;
         settings.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(AppSettings.Skin) or nameof(AppSettings.VoiceHotkey) or nameof(AppSettings.ShowMascot)) UpdateVisuals();
+            if (e.PropertyName is nameof(AppSettings.Skin) or nameof(AppSettings.VoiceHotkey) or nameof(AppSettings.ShowMascot)
+                or nameof(AppSettings.QuickHotkey) or nameof(AppSettings.ToggleHotkey) or nameof(AppSettings.ScreenshotHotkey)) UpdateVisuals();
         };
         SourceInitialized += (_, _) =>
         {
@@ -127,6 +129,12 @@ public partial class CapsuleWindow : Window
         StateGlyph.Foreground = mood == CapsuleMood.Error ? SkinBrushes.CoralBrush : SkinBrushes.EmeraldBrush;
 
         var badge = HotkeyPresets.ShortBadge(HotkeyPresets.Find(HotkeyPresets.Voice, _settings.VoiceHotkey));
+        var quickBadge = HotkeyPresets.ShortBadge(HotkeyPresets.Find(HotkeyPresets.Quick, _settings.QuickHotkey));
+        var toggleBadge = HotkeyPresets.ShortBadge(HotkeyPresets.Find(HotkeyPresets.Toggle, _settings.ToggleHotkey));
+        var shotBadge = HotkeyPresets.ShortBadge(HotkeyPresets.Find(HotkeyPresets.Screenshot, _settings.ScreenshotHotkey));
+        PrimaryKey.ToolTip = $"秒译 ({quickBadge})：复制中文后点一下，自动翻译并替换原文；复制的是外语则译成中文写回剪贴板";
+        ShotKey.ToolTip = $"截图翻译：框选屏幕上无法复制的文字（{shotBadge}）";
+        ComposeKey.ToolTip = $"展开输入框 ({toggleBadge})";
         MicGlyph.Text = _vm.IsVoiceActive ? "" : "";
         MicGlyph.FontSize = _vm.IsVoiceActive ? 10 : 12;
         MicGlyph.Foreground = _vm.IsVoiceActive ? SkinBrushes.RoseBrush : SkinBrushes.DimText;
@@ -243,8 +251,9 @@ public partial class CapsuleWindow : Window
             item.Click += (_, _) => action();
             menu.Items.Add(item);
         }
+        var shotBadge = HotkeyPresets.ShortBadge(HotkeyPresets.Find(HotkeyPresets.Screenshot, _settings.ScreenshotHotkey));
         Item("展开输入小框", () => ComposeRequested?.Invoke());
-        Item("截图翻译（Ctrl+Alt+S）", () => _vm.RequestScreenshotTranslation());
+        Item($"截图翻译（{shotBadge}）", () => _vm.RequestScreenshotTranslation());
         Item(_vm.IsVoiceActive ? "结束语音并输入" : "🎙 语音输入", () => _vm.ToggleVoice(intoPanel: false));
         Item("打开设置...", () => SettingsRequested?.Invoke());
         menu.Items.Add(new Separator());

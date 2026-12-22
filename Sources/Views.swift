@@ -378,7 +378,20 @@ struct FloatingMainView: View {
             }
             .buttonStyle(.plain)
             .panelControl(dragAfter: 6)
-            .help("秒译 (⌘⇧R)：复制中文后点一下，自动翻译并替换原文；复制的是外语则译成中文写回剪贴板")
+            .help("秒译 (\(settings.quickHotkey.shortBadge))：复制中文后点一下，自动翻译并替换原文；复制的是外语则译成中文写回剪贴板")
+
+            Button {
+                viewModel.requestScreenshotTranslation()
+            } label: {
+                Image(systemName: "camera.viewfinder")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.white.opacity(0.75))
+                    .frame(width: 28, height: 38)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .panelControl(dragAfter: 6)
+            .help("截图翻译：框选屏幕上无法复制的文字（\(settings.screenshotHotkey.shortBadge)）")
 
             CapsuleMicKey(
                 isListening: viewModel.isVoiceActive,
@@ -426,7 +439,7 @@ struct FloatingMainView: View {
         .frame(height: 38)
         .contextMenu {
             Button("展开输入小框") { viewModel.expandToInput() }
-            Button("截图翻译（⌃⌥S）") { viewModel.requestScreenshotTranslation() }
+            Button("截图翻译（\(settings.screenshotHotkey.shortBadge)）") { viewModel.requestScreenshotTranslation() }
             Button(viewModel.isVoiceActive ? "结束语音并输入" : "🎙 语音输入（\(settings.voiceHotkey.shortBadge)）") {
                 viewModel.toggleVoice(intoPanel: false)
             }
@@ -664,7 +677,7 @@ struct FloatingMainView: View {
                 viewModel.pasteFromClipboardAndTranslate()
             }
 
-            microIconButton("camera.viewfinder", active: false, tip: "截图翻译：框选屏幕上无法复制的文字，OCR 后自动翻译 (⌃⌥S)") {
+            microIconButton("camera.viewfinder", active: false, tip: "截图翻译：框选屏幕上无法复制的文字，OCR 后自动翻译 (\(settings.screenshotHotkey.shortBadge))") {
                 viewModel.requestScreenshotTranslation()
             }
 
@@ -727,6 +740,22 @@ struct FloatingMainView: View {
         .buttonStyle(.plain)
         .panelControl()
         .help(tip)
+    }
+
+    private func shortcutPickerRow<Value: Hashable, Content: View>(
+        _ title: String,
+        selection: Binding<Value>,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        HStack {
+            Text(title)
+                .font(.system(size: 11.5))
+                .foregroundColor(.white.opacity(0.8))
+            Spacer()
+            Picker("", selection: selection) { content() }
+                .frame(width: 150)
+                .labelsHidden()
+        }
     }
 
     // MARK: - Compact Translator Content
@@ -1175,18 +1204,23 @@ struct FloatingMainView: View {
                 UpdateSettingsSection(settings: settings)
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
                 VStack(alignment: .leading, spacing: 7) {
-                    HStack {
-                        Text("展开小框快捷键")
-                            .font(.system(size: 11.5))
-                            .foregroundColor(.white.opacity(0.8))
-                        Spacer()
-                        Picker("", selection: $settings.hotkeyPreset) {
-                            ForEach(HotkeyPreset.allCases) { hk in
-                                Text(hk.shortBadge).tag(hk)
-                            }
+                    Text("快捷键（点击右侧下拉即可更换）")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundColor(.white.opacity(0.45))
+                    shortcutPickerRow("展开 / 收起输入框", selection: $settings.hotkeyPreset) {
+                        ForEach(HotkeyPreset.allCases) { hk in
+                            Text(hk.label).tag(hk)
                         }
-                        .frame(width: 110)
-                        .labelsHidden()
+                    }
+                    shortcutPickerRow("秒译 · 替换原文", selection: $settings.quickHotkey) {
+                        ForEach(QuickHotkeyPreset.allCases) { hk in
+                            Text(hk.label).tag(hk)
+                        }
+                    }
+                    shortcutPickerRow("截图翻译（OCR）", selection: $settings.screenshotHotkey) {
+                        ForEach(ScreenshotHotkeyPreset.allCases) { hk in
+                            Text(hk.label).tag(hk)
+                        }
                     }
 
                     Toggle("🦀 灵动岛顶栏 Claude Code 像素小螃蟹", isOn: $settings.showClaudeMascot)
@@ -1194,9 +1228,6 @@ struct FloatingMainView: View {
                         .onChange(of: settings.showClaudeMascot) { _, _ in
                             viewModel.notifySizeChange()
                         }
-
-                    Toggle("启用 ⌘⇧R 秒译（翻译剪贴板并替换原文）", isOn: $settings.enableQuickClipboardHotkey)
-                        .font(.system(size: 11.5))
 
                     Toggle("⚡ 停笔 0.7s 静默预推理（按回车秒出结果）", isOn: $settings.enableTypingPreFlight)
                         .font(.system(size: 11.5))

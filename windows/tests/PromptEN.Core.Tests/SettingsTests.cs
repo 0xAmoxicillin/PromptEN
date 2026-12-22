@@ -25,6 +25,8 @@ public class SettingsTests
         Assert.True(s.VoiceTranslateBeforeInsert);
         Assert.True(s.IsConfigured); // Magpie needs no key
         Assert.Equal("auto/hy4flash-free", s.ActiveModel);
+        Assert.Equal("ctrl_alt_s", s.ScreenshotHotkey);
+        Assert.Equal("right_ctrl", s.VoiceHotkey);
     }
 
     [Fact]

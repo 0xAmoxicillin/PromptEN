@@ -3,13 +3,13 @@ import SwiftUI
 
 enum PromptENVersion {
     static var current: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.3.0"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.4.0"
     }
 }
 
 enum CapsuleMetrics {
-    /// grip 26 + 秒译 label 135 + mic 28 + divider 1 + compose 30 + close 26
-    static let width: CGFloat = 246
+    /// grip 26 + 秒译 label 135 + screenshot 28 + mic 28 + divider 1 + compose 30 + close 26
+    static let width: CGFloat = 274
 }
 
 enum VoiceTheme {

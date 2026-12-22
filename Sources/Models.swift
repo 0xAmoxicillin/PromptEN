@@ -405,6 +405,96 @@ enum HotkeyPreset: String, CaseIterable, Identifiable {
     }
 }
 
+/// 秒译 · 替换原文 shortcut (macOS). Choosing `.disabled` turns the global shortcut off.
+enum QuickHotkeyPreset: String, CaseIterable, Identifiable {
+    case cmdShiftR = "cmd_shift_r"
+    case ctrlOptR = "ctrl_opt_r"
+    case cmdOptR = "cmd_opt_r"
+    case optShiftR = "opt_shift_r"
+    case disabled = "disabled"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .cmdShiftR: return "⌘ + ⇧ + R（推荐）"
+        case .ctrlOptR: return "⌃ + ⌥ + R"
+        case .cmdOptR: return "⌘ + ⌥ + R"
+        case .optShiftR: return "⌥ + ⇧ + R"
+        case .disabled: return "关闭（不启用）"
+        }
+    }
+
+    var shortBadge: String {
+        switch self {
+        case .cmdShiftR: return "⌘⇧R"
+        case .ctrlOptR: return "⌃⌥R"
+        case .cmdOptR: return "⌘⌥R"
+        case .optShiftR: return "⌥⇧R"
+        case .disabled: return "未启用"
+        }
+    }
+
+    var carbonKeyAndModifiers: (keyCode: UInt32, modifiers: UInt32)? {
+        switch self {
+        case .cmdShiftR: return (UInt32(kVK_ANSI_R), UInt32(cmdKey | shiftKey))
+        case .ctrlOptR: return (UInt32(kVK_ANSI_R), UInt32(controlKey | optionKey))
+        case .cmdOptR: return (UInt32(kVK_ANSI_R), UInt32(cmdKey | optionKey))
+        case .optShiftR: return (UInt32(kVK_ANSI_R), UInt32(optionKey | shiftKey))
+        case .disabled: return nil
+        }
+    }
+}
+
+/// 截图翻译 shortcut (macOS). The list avoids ⌘⇧S (Save As) and other everyday app shortcuts.
+enum ScreenshotHotkeyPreset: String, CaseIterable, Identifiable {
+    case ctrlOptS = "ctrl_opt_s"
+    case cmdShiftX = "cmd_shift_x"
+    case ctrlOptX = "ctrl_opt_x"
+    case optShiftS = "opt_shift_s"
+    case cmdOptS = "cmd_opt_s"
+    case cmdShift2 = "cmd_shift_2"
+    case disabled = "disabled"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .ctrlOptS: return "⌃ + ⌥ + S（推荐）"
+        case .cmdShiftX: return "⌘ + ⇧ + X"
+        case .ctrlOptX: return "⌃ + ⌥ + X"
+        case .optShiftS: return "⌥ + ⇧ + S"
+        case .cmdOptS: return "⌘ + ⌥ + S"
+        case .cmdShift2: return "⌘ + ⇧ + 2"
+        case .disabled: return "关闭（不启用）"
+        }
+    }
+
+    var shortBadge: String {
+        switch self {
+        case .ctrlOptS: return "⌃⌥S"
+        case .cmdShiftX: return "⌘⇧X"
+        case .ctrlOptX: return "⌃⌥X"
+        case .optShiftS: return "⌥⇧S"
+        case .cmdOptS: return "⌘⌥S"
+        case .cmdShift2: return "⌘⇧2"
+        case .disabled: return "未启用"
+        }
+    }
+
+    var carbonKeyAndModifiers: (keyCode: UInt32, modifiers: UInt32)? {
+        switch self {
+        case .ctrlOptS: return (UInt32(kVK_ANSI_S), UInt32(controlKey | optionKey))
+        case .cmdShiftX: return (UInt32(kVK_ANSI_X), UInt32(cmdKey | shiftKey))
+        case .ctrlOptX: return (UInt32(kVK_ANSI_X), UInt32(controlKey | optionKey))
+        case .optShiftS: return (UInt32(kVK_ANSI_S), UInt32(optionKey | shiftKey))
+        case .cmdOptS: return (UInt32(kVK_ANSI_S), UInt32(cmdKey | optionKey))
+        case .cmdShift2: return (UInt32(kVK_ANSI_2), UInt32(cmdKey | shiftKey))
+        case .disabled: return nil
+        }
+    }
+}
+
 enum VoiceHotkeyPreset: String, CaseIterable, Identifiable {
     case rightOption = "right_option"
     case optSpace = "opt_space"
@@ -568,9 +658,16 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    @Published var enableQuickClipboardHotkey: Bool {
+    @Published var quickHotkey: QuickHotkeyPreset {
         didSet {
-            defaults.set(enableQuickClipboardHotkey, forKey: "enableQuickClipboardHotkey")
+            defaults.set(quickHotkey.rawValue, forKey: "quickHotkey")
+            onHotkeyChanged?()
+        }
+    }
+
+    @Published var screenshotHotkey: ScreenshotHotkeyPreset {
+        didSet {
+            defaults.set(screenshotHotkey.rawValue, forKey: "screenshotHotkey")
             onHotkeyChanged?()
         }
     }
@@ -691,7 +788,9 @@ final class AppSettings: ObservableObject {
         self.targetAgent = TargetAgent(rawValue: defaults.string(forKey: "targetAgent") ?? "") ?? .universal
         self.skin = AppSkin(rawValue: defaults.string(forKey: "skin") ?? "") ?? .obsidian
         self.hotkeyPreset = HotkeyPreset(rawValue: defaults.string(forKey: "hotkeyPreset") ?? "") ?? .cmdShiftE
-        self.enableQuickClipboardHotkey = defaults.object(forKey: "enableQuickClipboardHotkey") as? Bool ?? true
+        let legacyQuickEnabled = defaults.object(forKey: "enableQuickClipboardHotkey") as? Bool ?? true
+        self.quickHotkey = QuickHotkeyPreset(rawValue: defaults.string(forKey: "quickHotkey") ?? "") ?? (legacyQuickEnabled ? .cmdShiftR : .disabled)
+        self.screenshotHotkey = ScreenshotHotkeyPreset(rawValue: defaults.string(forKey: "screenshotHotkey") ?? "") ?? .ctrlOptS
         self.autoCollapseToCapsule = defaults.object(forKey: "autoCollapseToCapsule") as? Bool ?? true
         self.enableTypingPreFlight = defaults.object(forKey: "enableTypingPreFlight") as? Bool ?? true
         self.enableHedgedRacing = defaults.object(forKey: "enableHedgedRacing") as? Bool ?? true
