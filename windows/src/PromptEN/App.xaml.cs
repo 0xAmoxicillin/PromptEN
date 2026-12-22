@@ -220,6 +220,7 @@ public partial class App : Application
     internal void CollapseToCapsule()
     {
         Vm.IsPanelOpen = false;
+        Panel.ResetExpanded();
         Panel.Hide();
         Capsule.Show();
     }
@@ -227,6 +228,7 @@ public partial class App : Application
     internal void HideAll()
     {
         Vm.IsPanelOpen = false;
+        Panel.ResetExpanded();
         Panel.Hide();
         Capsule.Hide();
     }

@@ -104,7 +104,7 @@
               <TextBox x:Name="CustomLanguageBox" Margin="30,0,10,0" VerticalAlignment="Center" BorderThickness="0" Background="Transparent" FontSize="12"
                        Text="{Binding Settings.CustomLanguageName, UpdateSourceTrigger=PropertyChanged}" ToolTip="任意目标/源语言名称（如：粤语、马来语、希伯来语、波斯语、文言文）" />
             </Grid>
-            <Grid Height="104">
+            <Grid x:Name="SourceGrid" Height="104">
               <TextBox x:Name="SourceBox" Text="{Binding SourceText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
                        VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" FontSize="14" Padding="8,8,46,8" />
               <TextBlock x:Name="Placeholder" IsHitTestVisible="False" Margin="14,13,48,0" Foreground="#61FFFFFF" FontSize="14" TextWrapping="Wrap" />
@@ -118,8 +118,9 @@
               <TextBox x:Name="ResultBox" Text="{Binding TranslatedText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="70" MaxHeight="132"
                        VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" FontSize="13.5" Padding="8,8,8,4" />
               <Grid Height="36" Margin="12,0,10,6">
-                <TextBlock x:Name="StatusText" VerticalAlignment="Center" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,0,160,0" />
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,0,196,0" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                  <Button x:Name="ExpandKey" Style="{StaticResource PillButton}" Content="放大" Margin="0,0,6,0" ToolTip="放大结果框，方便查看长译文" />
                   <Button x:Name="CopyKey" Style="{StaticResource PillButton}" Content="复制" Margin="0,0,6,0" />
                   <Button x:Name="ReturnKey" Style="{StaticResource PillButton}" Foreground="#E6000000" FontWeight="SemiBold" ToolTip="复制并切回原来的应用，直接粘贴进输入框">
                     <StackPanel Orientation="Horizontal">

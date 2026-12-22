@@ -19,6 +19,7 @@ public partial class PanelWindow : Window
     private readonly MainViewModel _vm;
     private readonly AppSettings _settings;
     private string? _lastSubmitted;
+    private bool _expanded;
 
     public event Action? CollapseRequested, HideRequested;
 
@@ -46,6 +47,7 @@ public partial class PanelWindow : Window
         MinimizeKey.Click += (_, _) => CollapseRequested?.Invoke();
         CloseKey.Click += (_, _) => HideRequested?.Invoke();
         SendKey.Click += (_, _) => Submit();
+        ExpandKey.Click += (_, _) => SetExpanded(!_expanded);
         CopyKey.Click += (_, _) =>
         {
             _vm.CopyToClipboard(_vm.TranslatedText);
@@ -158,6 +160,35 @@ public partial class PanelWindow : Window
         SourceBox.CaretIndex = SourceBox.Text.Length;
     }, DispatcherPriority.Input);
 
+    /// 放大/还原 the result view: wider window, taller source box and a result box that takes most
+    /// of the extra height so long translations can be read without endless scrolling.
+    internal void SetExpanded(bool expanded)
+    {
+        if (_expanded == expanded) return;
+        var oldWidth = ActualWidth > 0 ? ActualWidth : Width;
+        var oldCenter = Left + oldWidth / 2;
+        _expanded = expanded;
+        var area = SystemParameters.WorkArea;
+        Width = Math.Min(expanded ? 820 : 412, Math.Max(412, area.Width - 24));
+        SourceGrid.Height = expanded ? 128 : 104;
+        ResultBox.MaxHeight = expanded ? Math.Min(420, Math.Max(200, area.Height - 260)) : 132;
+        ExpandKey.Content = expanded ? "还原" : "放大";
+        ExpandKey.ToolTip = expanded ? "还原为小框" : "放大结果框，方便查看长译文";
+        Left = oldCenter - Width / 2;
+        Dispatcher.BeginInvoke(KeepOnScreen, DispatcherPriority.Loaded);
+    }
+
+    internal void ResetExpanded() => SetExpanded(false);
+
+    private void KeepOnScreen()
+    {
+        var area = SystemParameters.WorkArea;
+        var w = ActualWidth > 0 ? ActualWidth : Width;
+        var h = ActualHeight > 0 ? ActualHeight : Height;
+        Left = Math.Clamp(Left, area.Left, Math.Max(area.Left, area.Right - w));
+        Top = Math.Clamp(Top, area.Top, Math.Max(area.Top, area.Bottom - h));
+    }
+
     /// Opens where the capsule is, kept inside the screen.
     internal void PlaceNear(Window capsule)
     {
@@ -262,6 +293,8 @@ public partial class PanelWindow : Window
             : SkinBrushes.RimIdle(palette);
 
         var tab = _vm.ActiveTab;
+        if (_expanded && (tab != PanelTab.Translator || (!_vm.IsTranslating && !_vm.HasResult && !_vm.IsStatusError)))
+            SetExpanded(false);
         TranslatorTab.Visibility = Show(tab == PanelTab.Translator);
         HistoryTab.Visibility = Show(tab == PanelTab.History);
         SettingsTab.Visibility = Show(tab == PanelTab.Settings);

@@ -330,7 +330,7 @@ struct FloatingMainView: View {
             isCapsule: viewModel.surfaceMode == .miniCapsule,
             mood: islandGlowMood,
             showMascot: settings.showClaudeMascot,
-            runwayWidth: viewModel.surfaceMode == .miniCapsule ? CapsuleMetrics.width : 392,
+            runwayWidth: viewModel.surfaceMode == .miniCapsule ? CapsuleMetrics.width : viewModel.panelCardWidth,
             skin: settings.skin
         ) {
             switch viewModel.surfaceMode {
@@ -339,7 +339,7 @@ struct FloatingMainView: View {
                     .frame(width: CapsuleMetrics.width, height: 38)
             case .compactWindow:
                 expandedCompactView
-                    .frame(width: 392)
+                    .frame(width: viewModel.panelCardWidth)
             }
         }
         .preferredColorScheme(.dark)
@@ -773,7 +773,7 @@ struct FloatingMainView: View {
                         }
                     }
                 )
-                .frame(height: 98)
+                .frame(height: viewModel.panelSourceHeight)
                 .padding(.horizontal, 5)
                 .padding(.top, 1)
 
@@ -836,7 +836,7 @@ struct FloatingMainView: View {
                         .scrollContentBackground(.hidden)
                         .padding(.horizontal, 6)
                         .padding(.top, 4)
-                        .frame(height: 86)
+                        .frame(height: viewModel.panelResultHeight)
                         .overlay(alignment: .topLeading) {
                             if viewModel.translatedText.isEmpty && viewModel.isTranslating {
                                 Text(viewModel.statusMessage)
@@ -865,6 +865,27 @@ struct FloatingMainView: View {
                             .lineLimit(1)
 
                         Spacer()
+
+                        Button {
+                            viewModel.togglePanelExpanded()
+                        } label: {
+                            HStack(spacing: 3) {
+                                Image(systemName: viewModel.isPanelExpandedActive
+                                    ? "arrow.down.right.and.arrow.up.left"
+                                    : "arrow.up.left.and.arrow.down.right")
+                                    .font(.system(size: 9, weight: .bold))
+                                Text(viewModel.isPanelExpandedActive ? "还原" : "放大")
+                                    .font(.system(size: 11, weight: .medium))
+                            }
+                            .foregroundColor(.white.opacity(0.85))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Color.white.opacity(0.09))
+                            .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .panelControl()
+                        .help(viewModel.isPanelExpandedActive ? "还原为小框" : "放大结果框，方便查看长译文")
 
                         Button {
                             viewModel.copyToClipboard(viewModel.translatedText)

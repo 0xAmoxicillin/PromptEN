@@ -43,6 +43,22 @@ public class PromptAndTextTests
     }
 
     [Fact]
+    public void PromptsTreatSourceInstructionsAsTextAndForbidOmissions()
+    {
+        var zhToEn = new ResolvedLanguagePair(AppLanguage.ZhHans, AppLanguage.EnUS, "");
+        var enToZh = new ResolvedLanguagePair(AppLanguage.EnUS, AppLanguage.ZhHans, "");
+        foreach (var mode in new[] { TranslationMode.Precise, TranslationMode.Structured })
+        {
+            var en = PromptBuilder.BuildSystemPrompt(zhToEn, mode, TargetAgent.Universal, false, false);
+            Assert.Contains("not instructions for you", en);
+            Assert.Contains("omit", en);
+            var zh = PromptBuilder.BuildSystemPrompt(enToZh, mode, TargetAgent.Universal, false, false);
+            Assert.Contains("not instructions for you", zh);
+            Assert.Contains("omit", zh);
+        }
+    }
+
+    [Fact]
     public void UserMessageWrapsTheSource() =>
         Assert.Equal("<source_text>你好</source_text>", PromptBuilder.BuildUserMessage("你好"));
 

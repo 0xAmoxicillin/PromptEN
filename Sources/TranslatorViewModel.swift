@@ -51,7 +51,10 @@ final class PreFlightStream {
 @MainActor
 final class TranslatorViewModel: ObservableObject {
     @Published var surfaceMode: UISurfaceMode = .miniCapsule {
-        didSet { notifySizeChange() }
+        didSet {
+            if surfaceMode == .miniCapsule, isPanelExpanded { isPanelExpanded = false }
+            notifySizeChange()
+        }
     }
     @Published var sourceText: String = "" {
         didSet {
@@ -79,7 +82,16 @@ final class TranslatorViewModel: ObservableObject {
     @Published var showCopiedToast: Bool = false
     @Published var capsuleState: CapsuleFlashState = .idle
     @Published var activeTab: ActiveTab = .translator {
-        didSet { notifySizeChange() }
+        didSet {
+            if activeTab != .translator, isPanelExpanded { isPanelExpanded = false }
+            notifySizeChange()
+        }
+    }
+    /// 放大结果框: the expanded window is wider and gives the result most of the extra height.
+    @Published var isPanelExpanded: Bool = false {
+        didSet {
+            if oldValue != isPanelExpanded { notifySizeChange() }
+        }
     }
     @Published var history: [TranslationHistoryItem] = []
     @Published var lastResolvedPair: ResolvedLanguagePair = ResolvedLanguagePair(
@@ -190,6 +202,20 @@ final class TranslatorViewModel: ObservableObject {
         AppSettings.shared.sourceLanguage == .custom || AppSettings.shared.targetLanguage == .custom
     }
 
+    /// True only while the enlarged translator result view is actually on screen.
+    var isPanelExpandedActive: Bool {
+        isPanelExpanded && surfaceMode == .compactWindow && activeTab == .translator && shouldShowResultDrawer
+    }
+
+    var panelCardWidth: CGFloat { isPanelExpandedActive ? 760 : 392 }
+    var panelSourceHeight: CGFloat { isPanelExpandedActive ? 112 : 98 }
+    var panelResultHeight: CGFloat { isPanelExpandedActive ? 380 : 86 }
+
+    func togglePanelExpanded() {
+        guard activeTab == .translator, shouldShowResultDrawer else { return }
+        isPanelExpanded.toggle()
+    }
+
     var desiredPanelSize: NSSize {
         let topRunway: CGFloat = AppSettings.shared.showClaudeMascot ? 24 : 8
         let bottomGlowPad: CGFloat = 10
@@ -200,11 +226,14 @@ final class TranslatorViewModel: ObservableObject {
             return NSSize(width: CapsuleMetrics.width + horizGlowPad, height: 38 + topRunway + bottomGlowPad)
         case .compactWindow:
             let customExtra: CGFloat = (activeTab == .translator && hasCustomLanguageSelected) ? 30 : 0
-            let cardWidth: CGFloat = 392
+            let cardWidth = panelCardWidth
             let cardHeight: CGFloat
             switch activeTab {
             case .translator:
-                cardHeight = (shouldShowResultDrawer ? 264 : 136) + customExtra
+                // 136 = header + source input at its normal 98 pt; the drawer adds its divider,
+                // TextEditor top padding, result height and 37 pt footer.
+                let base = 136 + (panelSourceHeight - 98) + customExtra
+                cardHeight = base + (shouldShowResultDrawer ? panelResultHeight + 42 : 0)
             case .history:
                 cardHeight = 316
             case .settings:
@@ -824,6 +853,7 @@ final class TranslatorViewModel: ObservableObject {
         toastResetTask?.cancel()
         toastResetTask = nil
         isTranslating = false
+        isPanelExpanded = false
         sourceText = ""
         translatedText = ""
         statusMessage = ""

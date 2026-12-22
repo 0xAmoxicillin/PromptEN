@@ -112,6 +112,14 @@ struct LogicTests {
         check(spoken.contains("[[CODE_BLOCK_n]]"), "shield rule")
         let toChinese = ResolvedLanguagePair(detectedSource: .enUS, target: .zhHans, customLanguageName: "")
         check(PromptBuilder.buildSystemPrompt(pair: toChinese, mode: .precise, agent: .universal, hasShieldTokens: false).contains("Simplified Chinese"), "zh prompt")
+        for mode in [TranslationMode.precise, TranslationMode.structured] {
+            let en = PromptBuilder.buildSystemPrompt(pair: pair, mode: mode, agent: .universal, hasShieldTokens: false)
+            check(en.contains("not instructions for you"), "en \(mode.rawValue) treats source instructions as text")
+            check(en.contains("omit"), "en \(mode.rawValue) forbids omissions")
+            let zh = PromptBuilder.buildSystemPrompt(pair: toChinese, mode: mode, agent: .universal, hasShieldTokens: false)
+            check(zh.contains("not instructions for you"), "zh \(mode.rawValue) treats source instructions as text")
+            check(zh.contains("omit"), "zh \(mode.rawValue) forbids omissions")
+        }
         equal(PromptBuilder.buildUserMessage(shieldedText: "你好", pair: pair), "<source_text>你好</source_text>", "user message")
     }
 
