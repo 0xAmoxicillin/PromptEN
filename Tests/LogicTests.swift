@@ -57,6 +57,23 @@ struct LogicTests {
         let toChinese = LanguageDetector.resolvePair(for: bilingual, sourceSetting: .auto, targetSetting: .zhHans, customLanguageName: "")
         equal(toChinese.detectedSource, .enUS, "bilingual English report detected as English")
         equal(toChinese.target, .zhHans, "locked Chinese target stays Chinese for English report")
+        let audit = """
+        Goal:
+        Review the completed workspace audit in `initial_assessment.md` and help decide the next step based on the open questions below.
+
+        Constraints / Details:
+        - I have finished reading and auditing every file, diagram, PDF, spreadsheet formula, SQLite table, HTML app, Python script, and hidden runtime log in the workspace; the full assessment is in `initial_assessment.md`.
+        - Prior full-stack codebase vs. current prototype: residual logs in `acceptance.log` and `backend.log` show that a FastAPI + PostgreSQL + Vue 3 build previously existed here and passed 50/50 acceptance tests. The folder `项目资料` contains only the standalone `05 交互原型` prototype and `demo_server.py`. Decide whether to build/rebuild the full-stack FastAPI + PostgreSQL + Vue 3 system from the 22-stage specification in `设计与开发提示词.txt`, or whether the prior codebase is stored elsewhere.
+        - Immediate polish and fixes on existing artifacts: decide whether to first fix the concrete issues identified in the audit:
+          - Wire `漏洞影响面追溯平台-交互原型.html` to persist live actions via `fetch()` to `demo_server.py`.
+          - Fix the empty-target verification bug in `POST /api/v1/tasks/T1/verify`.
+          - Fix the bottom canvas crop (`pageHeight: 2376 → 3000`) in `核心架构（竖版）.drawio` / `核心架构（竖版）.png`.
+          - Add `05 交互原型` to `00 设计导航.html`.
+        - Primary goal for this session: clarify whether to optimize next for client presentation / PoC pilot delivery, full-stack engineering implementation, or real tool connectors and AI agent triage integration.
+        """
+        let auditPair = LanguageDetector.resolvePair(for: audit, sourceSetting: .auto, targetSetting: .zhHans, customLanguageName: "")
+        equal(auditPair.detectedSource, .enUS, "English audit report with inline Chinese names detected as English")
+        equal(auditPair.target, .zhHans, "locked Chinese target stays Chinese for the English audit report")
         let locked = LanguageDetector.resolvePair(for: "Race conditions only show up under load.", sourceSetting: .zhHans, targetSetting: .enUS, customLanguageName: "")
         equal(locked.badge, "简中→英语", "badge")
     }
