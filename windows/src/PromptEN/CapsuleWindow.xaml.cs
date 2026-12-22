@@ -244,6 +244,7 @@ public partial class CapsuleWindow : Window
             menu.Items.Add(item);
         }
         Item("展开输入小框", () => ComposeRequested?.Invoke());
+        Item("截图翻译（Ctrl+Alt+S）", () => _vm.RequestScreenshotTranslation());
         Item(_vm.IsVoiceActive ? "结束语音并输入" : "🎙 语音输入", () => _vm.ToggleVoice(intoPanel: false));
         Item("打开设置...", () => SettingsRequested?.Invoke());
         menu.Items.Add(new Separator());

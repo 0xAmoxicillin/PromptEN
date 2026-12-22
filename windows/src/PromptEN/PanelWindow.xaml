@@ -4,7 +4,7 @@
         xmlns:app="clr-namespace:PromptEN.App"
         xmlns:svc="clr-namespace:PromptEN.App.Services"
         Title="PromptEN"
-        Width="412"
+        Width="432"
         SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -88,6 +88,7 @@
           <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="MicKey" Style="{StaticResource IconKey}" Content="&#xE720;" ToolTip="语音输入：说中文，自动填进输入框并翻译（再点一次结束）" />
             <Button x:Name="PasteKey" Style="{StaticResource IconKey}" Content="&#xE77F;" ToolTip="粘贴剪贴板并立即互译" />
+            <Button x:Name="ShotKey" Style="{StaticResource IconKey}" Content="&#xE722;" ToolTip="截图翻译：框选屏幕上无法复制的文字，OCR 后自动翻译 (Ctrl+Alt+S)" />
             <Button x:Name="HistoryKey" Style="{StaticResource IconKey}" Content="&#xE81C;" ToolTip="最近记录" />
             <Button x:Name="SettingsKey" Style="{StaticResource IconKey}" Content="&#xE713;" ToolTip="接口与设置" />
             <Button x:Name="MinimizeKey" Style="{StaticResource IconKey}" Content="&#xE921;" ToolTip="缩成迷你灵动岛胶囊" />

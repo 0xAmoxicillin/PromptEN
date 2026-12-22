@@ -70,6 +70,7 @@ internal sealed class TrayIcon : IDisposable
             app.ShowCapsule();
             app.Vm.ToggleVoice(intoPanel: false);
         });
+        Item("截图翻译：框选屏幕文字翻译 (Ctrl+Alt+S)", app.Vm.RequestScreenshotTranslation);
         menu.Items.Add(new Forms.ToolStripSeparator());
         Item("接口与快捷键设置...", () =>
         {

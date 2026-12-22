@@ -51,6 +51,7 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 | --- | --- |
 | **🌍 全语言支持** | 不止中英互译：**20+ 语言自动识别互译**（中 → 英 / 任意外语 → 中 / 任意自定义目标语言）；语音输入支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어。中文走 AI Coding Agent 专用 Prompt 引擎，输出地道硅谷工程师英文；外语自动翻回自然中文。 |
 | **🎙 语音输入** | 按住 **右 ⌥**（Windows：**右 Ctrl**）说中文，松开 → 翻译好的英文直接打进当前输入框。轻按一下是免提模式，**停顿 10 秒**没有新文字才自动结束（长句约每 30–40 秒识别器会重新分段，已自动拼接、前半段不再丢）；也可以点胶囊上的 🎙。口语里的「嗯、那个、就是说」会被自动去掉；译文（未开启语音翻译时是识别的原话）会直接留在剪贴板里，结束后随时可以再粘贴，并自动打进当前正在输入的窗口（识别/翻译期间切到别的 App 也会跟到新窗口）。 |
+| **📷 截图翻译（OCR）** | 屏幕上无法复制的文字也能翻：点顶栏 📷、「截图翻译」菜单或按 `⌃⌥S`（Windows：`Ctrl+Alt+S`）→ 框选屏幕区域 → 本机 OCR 识别（Vision / Windows OCR）→ 自动填进输入框并翻译；中英混排、表格、代码截图都能识别，识别结果可继续编辑再翻。 |
 | **🔍 长译文可放大** | 结果区新增「放大 / 还原」：一键把窗口展开成宽屏大框，译文区显示更多行、更宽排版，长译文不用在小框里来回滚动（macOS 与 Windows 都支持）。 |
 | **🗂 历史记录可管理** | 最近记录里每条都可以单独「删除」，右上角一键「清空」；macOS 与 Windows 都支持。 |
 | **✂️ 秒译替换原文** | 在终端（Claude Code / Codex）里写完中文 → 选中复制 → 点「秒译」或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）→ **中文被自动删掉，英文就地出现**，不用再手动删一遍。VS Code 系编辑器（VS Code / Cursor / Windsurf / Trae / Kiro / Qoder / Antigravity / CodeBuddy…，按安装包自动识别）的内置终端同样适用；编辑器、浏览器输入框和其他软件里直接替换选中的原文。复制的是英文回复时只把中文译文放进剪贴板，绝不动你的输入框。 |
@@ -89,6 +90,7 @@ PromptEN 不是单一的「中 → 英」翻译器：
 
 - **🌍 全语言支持**：20+ 语言自动识别互译（中 → 英 / 任意外语 → 中 / 任意自定义目标语言），不是单一中英互译
 - **灵动岛胶囊，三级形态**：迷你胶囊（`246 × 38`）静贴屏幕边缘、从不抢焦点，像素小螃蟹 Clawd 在顶上散步 → `⌘⇧E` / `Ctrl+Alt+E` 展开输入框（完美兼容中文输入法）→ 译文流式出现在结果抽屉，可点「放大」展开宽屏大框查看长译文，`切回粘贴 ↵` 直接粘贴进原来的输入框
+- **📷 截图翻译**：屏幕上不能复制的文字（PDF、图片、报错弹窗、视频字幕、别人的聊天记录）框选一下就能翻：`⌃⌥S`（Windows：`Ctrl+Alt+S`）或顶栏 📷 按钮 → 拖拽选区 → 本机 OCR → 自动翻译，截图只在本机处理、识别完立即删除
 - **🎙 语音输入**：按住 **右 ⌥**（Windows：右 Ctrl）说中文，松开 → 翻译好的英文直接打进当前输入框；轻按免提，**停顿 10 秒**没有新文字才结束，长句识别器重新分段会自动拼接、前半段不丢；支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어；也可以设成直接输入原话
 - **✂️ 秒译替换原文**：终端里按字数精确删掉原文再粘贴（节奏均匀，TUI 不丢键），编辑器里通过辅助功能 / UI Automation 定位原文后原地替换；复制的已是目标语言时绝不删除任何内容
 - **智能双向互译 + 20+ 语言**：自动识别任意语言；`智能互译`（中→英 / 任意外语→中）；日 / 韩 / 俄 / 法 / 德 / 西 / 葡 / 越 / 阿 / 泰 / 意 / 土 / 印尼 / 荷 / 波 / 乌 / 印地，以及任意自定义语言
@@ -177,6 +179,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 3. 按提示授权：
    - **辅助功能**（替换原文、语音直接打字、右 ⌥ 语音键都需要）：系统设置 › 隐私与安全性 › 辅助功能 › 打开 PromptEN
    - **麦克风** 和 **语音识别**：第一次用语音输入时弹窗，点「允许」
+   - **屏幕录制**：第一次用截图翻译时弹窗，到 **系统设置 › 隐私与安全性 › 录屏与系统录音** 打开 PromptEN（授权后若无效请重新打开 PromptEN）
 4. 模型后端：本机装了 Magpie 会自动跟随；没有的话，第一次启动会自动打开设置页，选 **OpenAI 兼容 / Gemini / Claude** 并填入 API Key（见下方「配置」）
 5. 屏幕上出现灵动岛胶囊，菜单栏出现双气泡图标，就可以用了
 
@@ -189,6 +192,7 @@ Logo 展示图：[Assets/LogoShowcase.png](Assets/LogoShowcase.png) · Logo 开�
 3. 屏幕顶部出现灵动岛胶囊，托盘里有 PromptEN 图标
 4. 模型后端：本机没有 Magpie 时，第一次启动会自动打开设置页，选 **OpenAI 兼容 / Gemini / Claude** 并填入 API Key
 5. 语音输入优先使用 Windows 桌面语音识别（离线、无需打包）；没有对应桌面语音包时会自动回退到 Windows 听写。建议在 **设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项** 装好「语音识别」，并在 **设置 › 隐私和安全性 › 语音** 打开「联机语音识别」
+6. 截图翻译使用 Windows 自带的 OCR 引擎（`Windows.Media.Ocr`，本机离线识别）；如果系统没有中文 OCR 语言包，到 **设置 › 时间和语言 › 语言和区域 › 中文(简体) › 语言选项** 安装「光学字符识别」
 
 ### 从源码构建
 
@@ -225,6 +229,17 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 
 展开输入框里也有 🎙：说的话先填进输入框并翻译，看一眼再「切回粘贴」。语音键、说话语言、是否先翻译都能在设置里改（右 ⌥ / 右 Ctrl 和别的键一起按时不会触发，不影响你的组合键）。
 
+### 📷 截图翻译（无法复制的文字）
+
+适合翻译 PDF / 图片里的英文、报错弹窗、终端截图、网页或视频里的文字：
+
+1. 按 `⌃⌥S`（Windows：`Ctrl+Alt+S`），或点展开输入框顶栏的 📷 / 托盘（菜单栏）菜单里的「截图翻译」
+2. 屏幕变暗后，按住鼠标左键拖拽框选要翻译的文字区域（右键或 `Esc` 取消）
+3. 松开后本机 OCR 立即识别（macOS 用 Vision，Windows 用系统 OCR），识别结果自动填进输入框并开始翻译
+4. 识别结果可以像正常输入一样修改、重试，翻译完可直接「复制」或「切回粘贴」
+
+截图临时文件只在本机内存/临时目录中处理，OCR 完成即删除，不会上传图片；只有识别出的文字会按你配置的翻译接口发送。
+
 ### ⌨️ 快捷键
 
 | 操作 | macOS | Windows |
@@ -232,6 +247,7 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 | 展开 / 收起输入框 | `⌘⇧E`（可换） | `Ctrl+Alt+E`（可换） |
 | 秒译剪贴板 · 替换原文 | `⌘⇧R` | `Ctrl+Alt+R`（可换） |
 | 语音输入 | 右 `⌥`（可换 `⌥Space` 等） | 右 `Ctrl`（可换 `Ctrl+Alt+Space` 等） |
+| 截图翻译（OCR） | `⌃⌥S` | `Ctrl+Alt+S` |
 | 翻译 / 换行 | `Enter` / `Shift+Enter` | `Enter` / `Shift+Enter` |
 | 清空 / 收起 | `Esc` | `Esc` |
 | 彻底隐藏 | `⌘W` | 胶囊上的 ✕ / 托盘菜单 |
@@ -248,6 +264,7 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 - 无遥测、无自建服务器：翻译请求只发往你在设置里配置的接口
 - API Key：macOS 存在登录钥匙串（Keychain），Windows 用 DPAPI 加密后存在本机，绝不明文落盘
 - 语音：macOS 优先在本机离线识别；Windows 听写由微软的联机语音识别完成（系统设置里可随时关闭）。录音只在你按下语音键期间进行，不保存
+- 截图翻译：截图只在选中区域时临时生成，OCR 完成立即删除；macOS 使用本机 Vision、Windows 使用本机 Windows OCR，图片不会上传，只有识别出的文字按你配置的翻译接口发送
 - 剪贴板：语音输入结束后，译文（或原话）默认留在剪贴板里，方便你直接再次粘贴；秒译 / 替换原文也会把译文写回剪贴板
 - 替换原文只在「你在当前应用里复制了这段文字」时才会删除原文，复制的已是目标语言时绝不删除
 - 翻译历史仅保存在本地（最多 15 条）
@@ -262,12 +279,13 @@ PromptEN/
 │   ├── TranslatorViewModel.swift   # 状态机、秒译与替换、语音输入、预推理、历史
 │   ├── VoiceInput.swift · VoiceTrigger.swift   # 语音识别、右 ⌥ 语音键
 │   ├── TextInjector.swift      # 替换原文：终端退格 + 粘贴、辅助功能定位选区、剪贴板写入
+│   ├── ScreenshotOCR.swift     # 截图翻译：screencapture 框选 + Vision 本机 OCR + 行排序
 │   ├── APIClient.swift · Models.swift · MagpieDiscovery.swift · HotkeyManager.swift · BrandLogo.swift
 ├── Tests/                      # macOS 逻辑测试（./Tests/run.sh）
 ├── windows/                    # Windows 版（.NET 10）
 │   ├── src/PromptEN.Core/      # 跨平台核心：语言规则、提示词、API 协议、设置（Generated/ 由脚本从 Swift 生成）
 │   ├── src/PromptEN/           # WPF 应用：胶囊、输入框、托盘、热键、听写、UI Automation、--selftest
-│   ├── tests/PromptEN.Core.Tests/   # 93 个 xUnit 测试
+│   ├── tests/PromptEN.Core.Tests/   # 103 个 xUnit 测试
 │   └── tools/sync_from_macos.py     # 让两端提示词 / 皮肤保持一致
 ├── .github/workflows/          # CI（ci.yml）与发布（release.yml）
 ├── Assets/ · docs/             # 图标、截图、GIF、发布说明
@@ -277,7 +295,7 @@ PromptEN/
 
 ## 开发与 CI
 
-- 每次 push / PR：macOS 跑逻辑测试 + 通用二进制构建 + 签名校验；Windows 跑提示词一致性检查、93 个单元测试、x64 / ARM64 单文件发布，并用 `PromptEN.exe --selftest` 把每个界面状态渲染成截图存为构件
+- 每次 push / PR：macOS 跑逻辑测试 + 通用二进制构建 + 签名校验；Windows 跑提示词一致性检查、103 个单元测试、x64 / ARM64 单文件发布，并用 `PromptEN.exe --selftest` 把每个界面状态渲染成截图存为构件
 - 推送 `v*` 标签：复用同一套构建，生成 SHA256 校验和，自动创建 GitHub Release 草稿；传好演示视频、核对校验和后再正式发布
 - 只改 `docs/` 或 Markdown 的提交不触发构建
 - 改了 Swift 里的提示词或皮肤？运行 `python3 windows/tools/sync_from_macos.py` 同步到 Windows，CI 会检查两边是否一致
@@ -307,6 +325,7 @@ PromptEN/
 - **All-language support** — 20+ languages auto-detected and translated both ways: Chinese → idiomatic engineering English, any foreign language → Chinese, plus any custom target language.
 - **Instant replace in place** — copy the Chinese you just typed in Claude Code, hit the capsule (or `⌘⇧R` / `Ctrl+Alt+R`): the Chinese is deleted and idiomatic US engineering English takes its place. In editors the selection is replaced; works in terminals, VS Code-family editors and most other apps.
 - **Voice input** — hold right Option (Windows: right Ctrl), speak Chinese, release: the translation is typed into the focused input. Tap for hands-free (10 s silence auto-stop); long dictation is stitched automatically. Filler words are dropped; the result stays on your clipboard so you can paste it again.
+- **Screenshot OCR translation** — for text you cannot copy, press `⌃⌥S` (Windows: `Ctrl+Alt+S`) or click the camera icon, drag over the screen region: on-device OCR (macOS Vision / Windows OCR) recognises it and translates the text immediately. The screenshot is temporary and never uploaded.
 - **History & skins** — load / copy / delete / clear history entries, 4 skins, agent-specific prompt rules, `CodeLiteralShield` for code blocks, streaming with hedged requests, Magpie LAN gateway / any OpenAI-compatible relay / Gemini / Claude.
 - macOS + Windows (x64 / ARM64) · MIT open source · keys live in the macOS Keychain / Windows DPAPI · no telemetry.
 

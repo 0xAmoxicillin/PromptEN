@@ -7,10 +7,13 @@ final class HotkeyManager {
     private var toggleHotKeyRef: EventHotKeyRef?
     private var quickClipboardHotKeyRef: EventHotKeyRef?
     private var voiceHotKeyRef: EventHotKeyRef?
+    private var screenshotHotKeyRef: EventHotKeyRef?
     private var eventHandlerRef: EventHandlerRef?
 
     var onTogglePanel: (() -> Void)?
     var onQuickTranslateClipboard: (() -> Void)?
+    /// Fixed shortcut ⌃⌥S: screenshot a region and translate the recognised text.
+    var onScreenshot: (() -> Void)?
     /// The voice key reports both edges: a short tap = hands-free, holding it = push-to-talk.
     var onVoicePressed: (() -> Void)?
     var onVoiceReleased: (() -> Void)?
@@ -52,6 +55,7 @@ final class HotkeyManager {
                 case (2, true): manager.onQuickTranslateClipboard?()
                 case (3, true): manager.onVoicePressed?()
                 case (3, false): manager.onVoiceReleased?()
+                case (4, true): manager.onScreenshot?()
                 default: break
                 }
             }
@@ -88,6 +92,8 @@ final class HotkeyManager {
         } else {
             voiceHotkeyRegistered = false
         }
+        // Ctrl + Option + S: 截图翻译
+        screenshotHotKeyRef = registerCombo((UInt32(kVK_ANSI_S), UInt32(controlKey | optionKey)), id: 4)
     }
 
     private func registerCombo(_ combo: (keyCode: UInt32, modifiers: UInt32), id: UInt32) -> EventHotKeyRef? {
@@ -99,11 +105,12 @@ final class HotkeyManager {
     }
 
     func unregisterAll() {
-        for ref in [toggleHotKeyRef, quickClipboardHotKeyRef, voiceHotKeyRef] {
+        for ref in [toggleHotKeyRef, quickClipboardHotKeyRef, voiceHotKeyRef, screenshotHotKeyRef] {
             if let ref { UnregisterEventHotKey(ref) }
         }
         toggleHotKeyRef = nil
         quickClipboardHotKeyRef = nil
         voiceHotKeyRef = nil
+        screenshotHotKeyRef = nil
     }
 }

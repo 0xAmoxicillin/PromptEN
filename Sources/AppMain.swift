@@ -144,6 +144,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         viewModel.onRequestExpandAndFocus = { [weak self] in
             self?.activateAndFocusPanel()
         }
+        viewModel.onRequestScreenshot = { [weak self] in
+            self?.startScreenshotTranslation()
+        }
         viewModel.onLayoutSizeChanged = { [weak self] targetSize in
             self?.syncActivationStyleForMode()
             self?.syncKeyFocusForMode()
@@ -413,6 +416,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         contextMenu.addItem(withTitle: "显示为迷你灵动岛胶囊", action: #selector(showMiniCapsuleFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "秒译剪贴板 · 替换原文 (⌘⇧R)", action: #selector(silentTranslateFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "语音输入：说中文直接输入译文 (\(settings.voiceHotkey.shortBadge))", action: #selector(voiceFromMenu), keyEquivalent: "")
+        contextMenu.addItem(withTitle: "截图翻译：框选屏幕文字 (⌃⌥S)", action: #selector(screenshotFromMenu), keyEquivalent: "")
         contextMenu.addItem(NSMenuItem.separator())
         contextMenu.addItem(withTitle: "检查更新...", action: #selector(checkUpdatesFromMenu), keyEquivalent: "")
         contextMenu.addItem(withTitle: "接口与快捷键设置...", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
@@ -497,6 +501,82 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func voiceFromMenu() {
         showCapsuleIfHiddenForVoice()
         viewModel.toggleVoice(intoPanel: false)
+    }
+
+    // MARK: - Screenshot Translation (截图翻译)
+
+    private var isCapturingScreenshot = false
+
+    @objc private func screenshotFromMenu() {
+        startScreenshotTranslation()
+    }
+
+    /// Hides PromptEN, runs the native region selector, OCRs the selection with Vision, then shows
+    /// the recognised text in the translator and translates it like typed input.
+    private func startScreenshotTranslation() {
+        guard !isCapturingScreenshot else { return }
+        isCapturingScreenshot = true
+        let wasVisible = panel.isVisible
+        let wasCapsule = viewModel.surfaceMode == .miniCapsule
+
+        // Get PromptEN out of the way and bring back the app the user was looking at.
+        if wasVisible { panel.orderOut(nil) }
+        if let external = FrontmostAppTracker.shared.liveExternalApp() ?? lastExternalApp, !external.isTerminated,
+           NSWorkspace.shared.frontmostApplication?.processIdentifier != external.processIdentifier {
+            external.activate(options: [.activateAllWindows])
+        }
+
+        Task { @MainActor in
+            defer { self.isCapturingScreenshot = false }
+            // Let the panel disappear and the other app come forward before the screen freezes.
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            do {
+                let text = try await ScreenshotOCR.captureAndRecognize()
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                if trimmed.isEmpty {
+                    if wasVisible { self.restorePanelAfterScreenshot(wasCapsule: wasCapsule) }
+                    self.presentScreenshotError("没有识别到文字。请框选包含清晰文字的屏幕区域再试一次。")
+                } else {
+                    self.viewModel.handleScreenshotText(trimmed)
+                }
+            } catch ScreenshotOCRError.cancelled {
+                if wasVisible { self.restorePanelAfterScreenshot(wasCapsule: wasCapsule) }
+            } catch ScreenshotOCRError.permissionDenied {
+                if wasVisible { self.restorePanelAfterScreenshot(wasCapsule: wasCapsule) }
+                self.presentScreenshotError(ScreenshotOCRError.permissionDenied.localizedDescription, openSettings: true)
+            } catch {
+                if wasVisible { self.restorePanelAfterScreenshot(wasCapsule: wasCapsule) }
+                self.presentScreenshotError("截图识别失败：\(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func restorePanelAfterScreenshot(wasCapsule: Bool) {
+        viewModel.surfaceMode = wasCapsule ? .miniCapsule : .compactWindow
+        applyPanelSizeAtomically(to: viewModel.desiredPanelSize)
+        if wasCapsule {
+            panel.orderFrontRegardless()
+        } else {
+            activateAndFocusPanel()
+        }
+    }
+
+    private func presentScreenshotError(_ message: String, openSettings: Bool = false) {
+        let alert = NSAlert()
+        alert.messageText = "截图翻译"
+        alert.informativeText = message
+        if openSettings {
+            alert.addButton(withTitle: "打开系统设置")
+            alert.addButton(withTitle: "取消")
+        } else {
+            alert.addButton(withTitle: "好")
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        let response = alert.runModal()
+        if openSettings, response == .alertFirstButtonReturn,
+           let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     private func showCapsuleIfHiddenForVoice() {
@@ -602,6 +682,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         HotkeyManager.shared.onVoiceReleased = { [weak self] in
             Task { @MainActor in
                 self?.handleVoiceHotkey(pressed: false)
+            }
+        }
+        HotkeyManager.shared.onScreenshot = { [weak self] in
+            Task { @MainActor in
+                self?.startScreenshotTranslation()
             }
         }
         HotkeyManager.shared.register(

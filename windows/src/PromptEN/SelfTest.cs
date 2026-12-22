@@ -120,6 +120,7 @@ internal static class SelfTest
                 report.Add($"sapi recognizers error: {ex.Message}");
             }
             report.Add($"uia root: {System.Windows.Automation.AutomationElement.RootElement is not null}");
+            report.Add($"ocr languages: {ScreenshotOcr.AvailableLanguages()}");
             report.Add($"dpapi roundtrip: {new Services.DpapiProtector().Unprotect(new Services.DpapiProtector().Protect("k")) == "k"}");
         }
         catch (Exception e)

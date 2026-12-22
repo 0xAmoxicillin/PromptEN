@@ -18,7 +18,7 @@ MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
 SOURCES=(MagpieDiscovery Models VoiceInput VoiceTrigger TextInjector APIClient HotkeyManager TranslatorViewModel
-         BrandLogo DynamicIslandMascotView VoiceUI Views Updater AppMain)
+         BrandLogo DynamicIslandMascotView VoiceUI Views Updater ScreenshotOCR AppMain)
 SOURCE_FILES=()
 for s in $SOURCES; do SOURCE_FILES+=("$SCRIPT_DIR/Sources/$s.swift"); done
 
@@ -98,6 +98,7 @@ for arch in ${=ARCHS}; do
         -framework AVFoundation \
         -framework Speech \
         -framework ApplicationServices \
+        -framework Vision \
         "${SOURCE_FILES[@]}" \
         -o "$WORK_DIR/$APP_NAME-$arch"
     BINARIES+=("$WORK_DIR/$APP_NAME-$arch")

@@ -132,6 +132,7 @@ final class TranslatorViewModel: ObservableObject {
     var onRequestReturnToPreviousApp: (() -> Void)?
     var onRequestHideCompletely: (() -> Void)?
     var onRequestExpandAndFocus: (() -> Void)?
+    var onRequestScreenshot: (() -> Void)?
     var onLayoutSizeChanged: ((NSSize) -> Void)?
     var onVoiceSessionEnded: (() -> Void)?
 
@@ -207,7 +208,7 @@ final class TranslatorViewModel: ObservableObject {
         isPanelExpanded && surfaceMode == .compactWindow && activeTab == .translator && shouldShowResultDrawer
     }
 
-    var panelCardWidth: CGFloat { isPanelExpandedActive ? 760 : 392 }
+    var panelCardWidth: CGFloat { isPanelExpandedActive ? 760 : 420 }
     var panelSourceHeight: CGFloat { isPanelExpandedActive ? 112 : 98 }
     var panelResultHeight: CGFloat { isPanelExpandedActive ? 380 : 86 }
 
@@ -257,6 +258,24 @@ final class TranslatorViewModel: ObservableObject {
         surfaceMode = .compactWindow
         APIClient.shared.prewarmConnection(settings: AppSettings.shared)
         onRequestExpandAndFocus?()
+    }
+
+    /// 截图翻译 entry: the app hides the panel, captures a screen region and OCRs it.
+    func requestScreenshotTranslation() {
+        onRequestScreenshot?()
+    }
+
+    /// Called after OCR: the recognised text becomes the input and is translated right away.
+    func handleScreenshotText(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        activeTab = .translator
+        surfaceMode = .compactWindow
+        sourceText = trimmed
+        translatedText = ""
+        isStatusError = false
+        onRequestExpandAndFocus?()
+        translateNow()
     }
 
     func collapseToCapsule() {

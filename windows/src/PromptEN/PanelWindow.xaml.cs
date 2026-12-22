@@ -42,6 +42,7 @@ public partial class PanelWindow : Window
         AgentChip.Click += (_, _) => OpenAgentMenu();
         MicKey.Click += (_, _) => _vm.ToggleVoice(intoPanel: true);
         PasteKey.Click += (_, _) => _vm.PasteFromClipboardAndTranslate();
+        ShotKey.Click += (_, _) => _vm.RequestScreenshotTranslation();
         HistoryKey.Click += (_, _) => _vm.ActiveTab = _vm.ActiveTab == PanelTab.History ? PanelTab.Translator : PanelTab.History;
         SettingsKey.Click += (_, _) => _vm.ActiveTab = _vm.ActiveTab == PanelTab.Settings ? PanelTab.Translator : PanelTab.Settings;
         MinimizeKey.Click += (_, _) => CollapseRequested?.Invoke();
@@ -169,7 +170,7 @@ public partial class PanelWindow : Window
         var oldCenter = Left + oldWidth / 2;
         _expanded = expanded;
         var area = SystemParameters.WorkArea;
-        Width = Math.Min(expanded ? 820 : 412, Math.Max(412, area.Width - 24));
+        Width = Math.Min(expanded ? 820 : 432, Math.Max(432, area.Width - 24));
         SourceGrid.Height = expanded ? 128 : 104;
         ResultBox.MaxHeight = expanded ? Math.Min(420, Math.Max(200, area.Height - 260)) : 132;
         ExpandKey.Content = expanded ? "还原" : "放大";

@@ -426,6 +426,7 @@ struct FloatingMainView: View {
         .frame(height: 38)
         .contextMenu {
             Button("展开输入小框") { viewModel.expandToInput() }
+            Button("截图翻译（⌃⌥S）") { viewModel.requestScreenshotTranslation() }
             Button(viewModel.isVoiceActive ? "结束语音并输入" : "🎙 语音输入（\(settings.voiceHotkey.shortBadge)）") {
                 viewModel.toggleVoice(intoPanel: false)
             }
@@ -661,6 +662,10 @@ struct FloatingMainView: View {
             }
             microIconButton("doc.on.clipboard", active: false, tip: "粘贴剪贴板并立即互译") {
                 viewModel.pasteFromClipboardAndTranslate()
+            }
+
+            microIconButton("camera.viewfinder", active: false, tip: "截图翻译：框选屏幕上无法复制的文字，OCR 后自动翻译 (⌃⌥S)") {
+                viewModel.requestScreenshotTranslation()
             }
 
             microIconButton("clock", active: viewModel.activeTab == .history, tip: "最近记录") {

@@ -27,6 +27,7 @@ struct LogicTests {
         prompts()
         hotkeys()
         textCleanup()
+        screenshotOCR()
         updater()
         print("\(passed) passed, \(failures) failed")
         exit(failures == 0 ? 0 : 1)
@@ -121,6 +122,17 @@ struct LogicTests {
             check(zh.contains("omit"), "zh \(mode.rawValue) forbids omissions")
         }
         equal(PromptBuilder.buildUserMessage(shieldedText: "你好", pair: pair), "<source_text>你好</source_text>", "user message")
+    }
+
+    static func screenshotOCR() {
+        let boxes = [
+            OCRTextBox(rect: CGRect(x: 0.08, y: 0.80, width: 0.5, height: 0.05), text: "Hello world"),
+            OCRTextBox(rect: CGRect(x: 0.10, y: 0.70, width: 0.4, height: 0.05), text: "Second line"),
+            OCRTextBox(rect: CGRect(x: 0.70, y: 0.805, width: 0.2, height: 0.05), text: "Right column"),
+            OCRTextBox(rect: CGRect(x: 0.10, y: 0.20, width: 0.3, height: 0.05), text: "  "),
+        ]
+        equal(ScreenshotOCR.assembleLines(boxes), "Hello world  Right column\nSecond line", "OCR rows top-to-bottom, columns left-to-right")
+        equal(ScreenshotOCR.assembleLines([]), "", "OCR empty")
     }
 
     static func hotkeys() {

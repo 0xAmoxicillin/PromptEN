@@ -47,7 +47,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public Updater Updater { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    public event Action? RequestShowPanel, RequestCollapse, RequestHideAll, VoiceSessionEnded;
+    public event Action? RequestShowPanel, RequestCollapse, RequestHideAll, VoiceSessionEnded, RequestScreenshot;
 
     internal MainViewModel(AppSettings settings, HistoryStore history, ForegroundTracker foreground, ClipboardTracker clipboard, Dispatcher dispatcher, ApiClient? api = null)
     {
@@ -487,6 +487,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
             await InputInjector.BringToFrontAsync(target);
         }
     }
+
+    /// 截图翻译 entry: the app hides PromptEN, captures a screen region and OCRs it.
+    public void RequestScreenshotTranslation() => RequestScreenshot?.Invoke();
 
     // ------------------------------------------------------------------ voice input (语音输入)
 

@@ -10,7 +10,7 @@ namespace PromptEN.App;
 /// right-Ctrl voice key, clipboard / foreground tracking and the tray icon.
 public partial class App : Application
 {
-    private const int HotkeyToggle = 1, HotkeyQuick = 2, HotkeyVoice = 3;
+    private const int HotkeyToggle = 1, HotkeyQuick = 2, HotkeyVoice = 3, HotkeyScreenshot = 4;
 
     private Mutex? _singleInstance;
     private EventWaitHandle? _showSignal;
@@ -118,6 +118,7 @@ public partial class App : Application
         Vm.RequestCollapse += CollapseToCapsule;
         Vm.RequestHideAll += HideAll;
         Vm.VoiceSessionEnded += OnVoiceSessionEnded;
+        Vm.RequestScreenshot += () => _ = StartScreenshotTranslationAsync();
         Capsule.ComposeRequested += ShowPanel;
         Capsule.SettingsRequested += () =>
         {
@@ -135,7 +136,7 @@ public partial class App : Application
     private void RegisterHotkeys()
     {
         if (_messages is null || _voiceKey is null) return;
-        foreach (var id in new[] { HotkeyToggle, HotkeyQuick, HotkeyVoice }) _messages.Unregister(id);
+        foreach (var id in new[] { HotkeyToggle, HotkeyQuick, HotkeyVoice, HotkeyScreenshot }) _messages.Unregister(id);
         var taken = new List<string>();
         void Register(int id, HotkeyPreset preset)
         {
@@ -147,6 +148,8 @@ public partial class App : Application
         var voice = HotkeyPresets.Find(HotkeyPresets.Voice, Settings.VoiceHotkey);
         _voiceKey.Enabled = voice.Id == "right_ctrl";
         Register(HotkeyVoice, voice);
+        // Fixed shortcut Ctrl+Alt+S: 截图翻译 (frame a region, OCR it, translate).
+        if (!_messages.Register(HotkeyScreenshot, Win32.MOD_CONTROL | Win32.MOD_ALT, 0x53)) taken.Add("Ctrl+Alt+S");
         if (taken.Count > 0) _tray?.Notify($"快捷键 {string.Join("、", taken)} 已被其他程序占用，可在设置里换一个。");
     }
 
@@ -166,6 +169,71 @@ public partial class App : Application
                 ShowCapsuleForVoice();
                 Vm.ToggleVoice(intoPanel);
                 break;
+            case HotkeyScreenshot:
+                Vm.RequestScreenshotTranslation();
+                break;
+        }
+    }
+
+    // ------------------------------------------------------------------ screenshot translation (截图翻译)
+
+    private bool _capturingScreenshot;
+    private bool _shotPanelWasVisible, _shotCapsuleWasVisible;
+
+    /// Hides PromptEN, lets the user drag a region on the translucent overlay, OCRs it with
+    /// Windows.Media.Ocr and translates the recognised text in the expanded panel.
+    private async Task StartScreenshotTranslationAsync()
+    {
+        if (_capturingScreenshot) return;
+        _capturingScreenshot = true;
+        _shotPanelWasVisible = Panel.IsVisible;
+        _shotCapsuleWasVisible = Capsule.IsVisible;
+        Panel.Hide();
+        Capsule.Hide();
+        try
+        {
+            // Let our own windows disappear before the overlay freezes the screen.
+            await Task.Delay(120);
+            var text = await ScreenshotOcr.CaptureAndRecognizeAsync();
+            if (text is null)
+            {
+                RestoreAfterScreenshot();
+                return;
+            }
+            text = text.Trim();
+            if (text.Length == 0)
+            {
+                RestoreAfterScreenshot();
+                MessageBox.Show("没有识别到文字。请框选包含清晰文字的屏幕区域再试一次。", "PromptEN 截图翻译",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            Vm.ActiveTab = PanelTab.Translator;
+            Vm.SourceText = text;
+            ShowPanel();
+            Vm.TranslateNow();
+        }
+        catch (Exception ex)
+        {
+            RestoreAfterScreenshot();
+            var message = ex is InvalidOperationException ? ex.Message : $"截图识别失败：{ex.Message}";
+            MessageBox.Show(message, "PromptEN 截图翻译", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _capturingScreenshot = false;
+        }
+    }
+
+    private void RestoreAfterScreenshot()
+    {
+        if (_shotPanelWasVisible)
+        {
+            ShowPanel();
+        }
+        else if (_shotCapsuleWasVisible)
+        {
+            Capsule.Show();
         }
     }
 
