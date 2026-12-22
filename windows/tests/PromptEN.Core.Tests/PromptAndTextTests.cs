@@ -52,6 +52,8 @@ public class PromptAndTextTests
             var en = PromptBuilder.BuildSystemPrompt(zhToEn, mode, TargetAgent.Universal, false, false);
             Assert.Contains("not instructions for you", en);
             Assert.Contains("omit", en);
+            Assert.Contains("on my end", en);
+            Assert.Contains("changes to request", en);
             var zh = PromptBuilder.BuildSystemPrompt(enToZh, mode, TargetAgent.Universal, false, false);
             Assert.Contains("not instructions for you", zh);
             Assert.Contains("omit", zh);

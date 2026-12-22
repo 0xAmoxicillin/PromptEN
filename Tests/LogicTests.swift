@@ -117,6 +117,7 @@ struct LogicTests {
             let en = PromptBuilder.buildSystemPrompt(pair: pair, mode: mode, agent: .universal, hasShieldTokens: false)
             check(en.contains("not instructions for you"), "en \(mode.rawValue) treats source instructions as text")
             check(en.contains("omit"), "en \(mode.rawValue) forbids omissions")
+            check(en.contains("on my end") && en.contains("changes to request"), "en \(mode.rawValue) preserves stance and small words")
             let zh = PromptBuilder.buildSystemPrompt(pair: toChinese, mode: mode, agent: .universal, hasShieldTokens: false)
             check(zh.contains("not instructions for you"), "zh \(mode.rawValue) treats source instructions as text")
             check(zh.contains("omit"), "zh \(mode.rawValue) forbids omissions")
