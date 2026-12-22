@@ -60,8 +60,12 @@ def to_csharp_raw(body, params):
 
 def gen_prompts():
     src = MODELS.read_text(encoding='utf-8').replace('\r\n', '\n')
-    start = src.index('static func buildSystemPrompt(')
+    enum_start = src.index('enum PromptBuilder {')
+    start = src.index('static func buildSystemPrompt(', enum_start)
     end = src.index('static func buildUserMessage(', start)
+    contract_bodies = list(swift_multiline_literals(src[enum_start:start]))
+    if len(contract_bodies) != 1:
+        raise SystemExit(f'expected 1 shared translator contract literal, found {len(contract_bodies)}')
     bodies = list(swift_multiline_literals(src[start:end]))
     names = ['EnPrecise', 'EnStructured', 'ZhPrecise', 'ZhStructured', 'OtherPrecise', 'OtherStructured']
     if len(bodies) != len(names):
@@ -69,7 +73,13 @@ def gen_prompts():
     params = ['tokenRule', 'agentHint', 'targetLangName']
     lines = [HEADER.format(src='Sources/Models.swift (PromptBuilder)'), 'namespace PromptEN.Core;', '',
              '/// System prompts, verbatim from the macOS PromptBuilder (same order as its branches).',
-             'public static class PromptTexts', '{']
+             'public static class PromptTexts', '{',
+             '    /// Shared identity, fidelity and safety contract prepended to every translation request.',
+             '    public const string TranslatorContract = """']
+    for line in to_csharp_raw(contract_bodies[0], []).split('\n'):
+        lines.append(('        ' + line) if line else '')
+    lines.append('        """;')
+    lines.append('')
     for name, body in zip(names, bodies):
         text = to_csharp_raw(body, params)
         lines.append(f'    public static string {name}(string tokenRule, string agentHint, string targetLangName) => $$"""')

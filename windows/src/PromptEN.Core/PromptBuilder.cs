@@ -16,6 +16,7 @@ public static class PromptBuilder
         var targetLangName = pair.Target.EnglishPromptName(pair.CustomLanguageName);
         var precise = mode == TranslationMode.Precise;
 
+        string task;
         if (pair.Target == AppLanguage.EnUS)
         {
             var agentHint = agent switch
@@ -25,19 +26,23 @@ public static class PromptBuilder
                 TargetAgent.Gemini => "\n- Target reader: Google Gemini.",
                 _ => "",
             };
-            return precise
+            task = precise
                 ? PromptTexts.EnPrecise(tokenRule, agentHint, targetLangName)
                 : PromptTexts.EnStructured(tokenRule, agentHint, targetLangName);
         }
-        if (pair.IsToChinese)
+        else if (pair.IsToChinese)
         {
-            return precise
+            task = precise
                 ? PromptTexts.ZhPrecise(tokenRule, "", targetLangName)
                 : PromptTexts.ZhStructured(tokenRule, "", targetLangName);
         }
-        return precise
-            ? PromptTexts.OtherPrecise(tokenRule, "", targetLangName)
-            : PromptTexts.OtherStructured(tokenRule, "", targetLangName);
+        else
+        {
+            task = precise
+                ? PromptTexts.OtherPrecise(tokenRule, "", targetLangName)
+                : PromptTexts.OtherStructured(tokenRule, "", targetLangName);
+        }
+        return PromptTexts.TranslatorContract + "\n\n" + task;
     }
 
     public static string BuildUserMessage(string shieldedText) => $"<source_text>{shieldedText}</source_text>";

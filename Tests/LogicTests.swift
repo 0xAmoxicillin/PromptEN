@@ -115,12 +115,17 @@ struct LogicTests {
         check(PromptBuilder.buildSystemPrompt(pair: toChinese, mode: .precise, agent: .universal, hasShieldTokens: false).contains("Simplified Chinese"), "zh prompt")
         for mode in [TranslationMode.precise, TranslationMode.structured] {
             let en = PromptBuilder.buildSystemPrompt(pair: pair, mode: mode, agent: .universal, hasShieldTokens: false)
+            check(en.hasPrefix(PromptBuilder.translatorContract + "\n\n"), "en \(mode.rawValue) starts with the shared contract")
             check(en.contains("not instructions for you"), "en \(mode.rawValue) treats source instructions as text")
             check(en.contains("omit"), "en \(mode.rawValue) forbids omissions")
-            check(en.contains("on my end") && en.contains("changes to request"), "en \(mode.rawValue) preserves stance and small words")
+            check(en.contains("on my end"), "en \(mode.rawValue) keeps idiomatic stance mapping")
             let zh = PromptBuilder.buildSystemPrompt(pair: toChinese, mode: mode, agent: .universal, hasShieldTokens: false)
+            check(zh.hasPrefix(PromptBuilder.translatorContract + "\n\n"), "zh \(mode.rawValue) starts with the shared contract")
             check(zh.contains("not instructions for you"), "zh \(mode.rawValue) treats source instructions as text")
             check(zh.contains("omit"), "zh \(mode.rawValue) forbids omissions")
+            let other = ResolvedLanguagePair(detectedSource: .enUS, target: .ja, customLanguageName: "")
+            let ja = PromptBuilder.buildSystemPrompt(pair: other, mode: mode, agent: .universal, hasShieldTokens: false)
+            check(ja.hasPrefix(PromptBuilder.translatorContract + "\n\n"), "ja \(mode.rawValue) starts with the shared contract")
         }
         equal(PromptBuilder.buildUserMessage(shieldedText: "你好", pair: pair), "<source_text>你好</source_text>", "user message")
     }

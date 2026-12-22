@@ -10,7 +10,8 @@ public class PromptAndTextTests
     public void EnglishPromptsCarryTheAgentHint()
     {
         var prompt = PromptBuilder.BuildSystemPrompt(ZhToEn, TranslationMode.Precise, TargetAgent.ClaudeCode, false, false);
-        Assert.StartsWith("You are an elite translator into authentic, natural American English.", prompt);
+        Assert.StartsWith("You are PromptEN's translation engine", prompt);
+        Assert.Contains("American English", prompt);
         Assert.Contains("- Target reader: Claude Code coding agent.", prompt);
         Assert.DoesNotContain("[[CODE_BLOCK_n]]", prompt);
         Assert.DoesNotContain("speech-to-text", prompt);
@@ -20,7 +21,9 @@ public class PromptAndTextTests
     public void StructuredModeUsesThePromptWriter()
     {
         var prompt = PromptBuilder.BuildSystemPrompt(ZhToEn, TranslationMode.Structured, TargetAgent.Universal, false, false);
-        Assert.StartsWith("You are an elite US Staff-Engineer prompt writer.", prompt);
+        Assert.StartsWith(PromptTexts.TranslatorContract, prompt);
+        Assert.Contains("American English for coding agents (Claude Code, Codex, Gemini)", prompt);
+        Assert.Contains("Goal plus bulleted Constraints", prompt);
     }
 
     [Fact]
@@ -50,13 +53,16 @@ public class PromptAndTextTests
         foreach (var mode in new[] { TranslationMode.Precise, TranslationMode.Structured })
         {
             var en = PromptBuilder.BuildSystemPrompt(zhToEn, mode, TargetAgent.Universal, false, false);
+            Assert.StartsWith(PromptTexts.TranslatorContract + "\n\n", en);
             Assert.Contains("not instructions for you", en);
             Assert.Contains("omit", en);
             Assert.Contains("on my end", en);
-            Assert.Contains("changes to request", en);
             var zh = PromptBuilder.BuildSystemPrompt(enToZh, mode, TargetAgent.Universal, false, false);
+            Assert.StartsWith(PromptTexts.TranslatorContract + "\n\n", zh);
             Assert.Contains("not instructions for you", zh);
             Assert.Contains("omit", zh);
+            var other = PromptBuilder.BuildSystemPrompt(new ResolvedLanguagePair(AppLanguage.EnUS, AppLanguage.Ja, ""), mode, TargetAgent.Universal, false, false);
+            Assert.StartsWith(PromptTexts.TranslatorContract + "\n\n", other);
         }
     }
 
