@@ -49,6 +49,20 @@ final class FrontmostAppTracker {
         if ownChangeCounts.count > 12 { ownChangeCounts.removeFirst(ownChangeCounts.count - 12) }
     }
 
+    /// The external app the user is in right now: the live frontmost app when it is not PromptEN,
+    /// otherwise the last external app we saw. Call at delivery time so switching apps while a
+    /// dictation is still being recognised or translated does not paste into the old app.
+    func liveExternalApp() -> NSRunningApplication? {
+        let me = ProcessInfo.processInfo.processIdentifier
+        if let front = NSWorkspace.shared.frontmostApplication,
+           front.processIdentifier != me, !front.isTerminated {
+            noteActivated(front)
+            return front
+        }
+        if let current = currentApp, !current.isTerminated { return current }
+        return nil
+    }
+
     func clipboardWasCopied(inside app: NSRunningApplication?) -> Bool {
         guard let app, let current = currentApp, current.processIdentifier == app.processIdentifier else { return false }
         let now = NSPasteboard.general.changeCount
@@ -316,12 +330,16 @@ enum TextInjector {
 
     static func bringToFront(_ app: NSRunningApplication) async -> Bool {
         if app.isTerminated { return false }
-        if NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier { return true }
-        app.activate()
-        for _ in 0..<24 {
+        let pid = app.processIdentifier
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid { return true }
+        if app.isHidden { app.unhide() }
+        // Re-activate while waiting: a single activate() can be dropped while another app is
+        // mid-switch or still animating into full screen.
+        for attempt in 0..<40 {
+            if attempt % 8 == 0 { app.activate(options: [.activateAllWindows]) }
             try? await Task.sleep(nanoseconds: 40_000_000)
-            if NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier {
-                try? await Task.sleep(nanoseconds: 140_000_000)
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
+                try? await Task.sleep(nanoseconds: 160_000_000)
                 return true
             }
         }
@@ -330,7 +348,8 @@ enum TextInjector {
 
     /// Puts `text` into `app`'s focused input: Backspace x deleteCount first (if any), then ⌘V.
     /// Without Accessibility permission, or when the app can't be focused, it changes nothing and
-    /// returns false. `restoreClipboard` puts the user's clipboard back afterwards.
+    /// returns false. The pasted text stays on the clipboard, so the user can paste it again later;
+    /// `restoreClipboard: true` puts the previous clipboard back afterwards (temporary paste).
     static func deliver(_ text: String, to app: NSRunningApplication?, deleteCount: Int = 0, restoreClipboard: Bool) async -> Bool {
         guard isTrusted else { return false }
         if let app {

@@ -94,7 +94,8 @@ internal static class InputInjector
     }
 
     /// Puts `text` into the focused input of `target`: Backspace × deleteCount first, then Ctrl+V.
-    /// `restoreClipboard` puts the user's clipboard back afterwards (voice input).
+    /// The pasted text stays on the clipboard, so the user can paste it again later;
+    /// `restoreClipboard: true` puts the previous clipboard back afterwards (temporary paste).
     public static async Task<bool> DeliverAsync(string text, IntPtr target, int deleteCount, bool restoreClipboard)
     {
         if (target != IntPtr.Zero && !await BringToFrontAsync(target)) return false;

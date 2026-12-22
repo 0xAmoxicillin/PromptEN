@@ -50,7 +50,7 @@ https://github.com/user-attachments/assets/2f28ce60-b0ba-4e62-ad10-3133879eb609
 | | |
 | --- | --- |
 | **🌍 全语言支持** | 不止中英互译：**20+ 语言自动识别互译**（中 → 英 / 任意外语 → 中 / 任意自定义目标语言）；语音输入支持普通话 / 粤语 / 台湾国语 / English / 日本語 / 한국어。中文走 AI Coding Agent 专用 Prompt 引擎，输出地道硅谷工程师英文；外语自动翻回自然中文。 |
-| **🎙 语音输入** | 按住 **右 ⌥**（Windows：**右 Ctrl**）说中文，松开 → 翻译好的英文直接打进当前输入框。轻按一下是免提模式，**停顿 10 秒**没有新文字才自动结束（长句约每 30–40 秒识别器会重新分段，已自动拼接、前半段不再丢）；也可以点胶囊上的 🎙。口语里的「嗯、那个、就是说」会被自动去掉，你的剪贴板用完即原样还原。 |
+| **🎙 语音输入** | 按住 **右 ⌥**（Windows：**右 Ctrl**）说中文，松开 → 翻译好的英文直接打进当前输入框。轻按一下是免提模式，**停顿 10 秒**没有新文字才自动结束（长句约每 30–40 秒识别器会重新分段，已自动拼接、前半段不再丢）；也可以点胶囊上的 🎙。口语里的「嗯、那个、就是说」会被自动去掉；译文（未开启语音翻译时是识别的原话）会直接留在剪贴板里，结束后随时可以再粘贴，并自动打进当前正在输入的窗口（识别/翻译期间切到别的 App 也会跟到新窗口）。 |
 | **🗂 历史记录可管理** | 最近记录里每条都可以单独「删除」，右上角一键「清空」；macOS 与 Windows 都支持。 |
 | **✂️ 秒译替换原文** | 在终端（Claude Code / Codex）里写完中文 → 选中复制 → 点「秒译」或按 `⌘⇧R`（Windows：`Ctrl+Alt+R`）→ **中文被自动删掉，英文就地出现**，不用再手动删一遍。VS Code 系编辑器（VS Code / Cursor / Windsurf / Trae / Kiro / Qoder / Antigravity / CodeBuddy…，按安装包自动识别）的内置终端同样适用；编辑器、浏览器输入框和其他软件里直接替换选中的原文。复制的是英文回复时只把中文译文放进剪贴板，绝不动你的输入框。 |
 | **🪟 Windows 版** | 同样的灵动岛胶囊、输入框、4 套皮肤、语音输入和替换原文、历史删除；托盘常驻，单个 exe 免安装，**Windows x64（AMD64）/ ARM64** 都有。 |
@@ -247,7 +247,7 @@ dotnet publish windows/src/PromptEN -c Release -r win-x64 --self-contained -p:Pu
 - 无遥测、无自建服务器：翻译请求只发往你在设置里配置的接口
 - API Key：macOS 存在登录钥匙串（Keychain），Windows 用 DPAPI 加密后存在本机，绝不明文落盘
 - 语音：macOS 优先在本机离线识别；Windows 听写由微软的联机语音识别完成（系统设置里可随时关闭）。录音只在你按下语音键期间进行，不保存
-- 剪贴板：语音输入借用剪贴板粘贴后立即还原，且标记为临时内容，不进 Windows 剪贴板历史 / 剪贴板管理器
+- 剪贴板：语音输入结束后，译文（或原话）默认留在剪贴板里，方便你直接再次粘贴；秒译 / 替换原文也会把译文写回剪贴板
 - 替换原文只在「你在当前应用里复制了这段文字」时才会删除原文，复制的已是目标语言时绝不删除
 - 翻译历史仅保存在本地（最多 15 条）
 
@@ -260,7 +260,7 @@ PromptEN/
 │   ├── Views.swift · VoiceUI.swift · DynamicIslandMascotView.swift   # 界面、皮肤、灵动岛、像素小螃蟹
 │   ├── TranslatorViewModel.swift   # 状态机、秒译与替换、语音输入、预推理、历史
 │   ├── VoiceInput.swift · VoiceTrigger.swift   # 语音识别、右 ⌥ 语音键
-│   ├── TextInjector.swift      # 替换原文：终端退格 + 粘贴、辅助功能定位选区、剪贴板还原
+│   ├── TextInjector.swift      # 替换原文：终端退格 + 粘贴、辅助功能定位选区、剪贴板写入
 │   ├── APIClient.swift · Models.swift · MagpieDiscovery.swift · HotkeyManager.swift · BrandLogo.swift
 ├── Tests/                      # macOS 逻辑测试（./Tests/run.sh）
 ├── windows/                    # Windows 版（.NET 10）
@@ -305,7 +305,7 @@ PromptEN/
 
 - **All-language support** — 20+ languages auto-detected and translated both ways: Chinese → idiomatic engineering English, any foreign language → Chinese, plus any custom target language.
 - **Instant replace in place** — copy the Chinese you just typed in Claude Code, hit the capsule (or `⌘⇧R` / `Ctrl+Alt+R`): the Chinese is deleted and idiomatic US engineering English takes its place. In editors the selection is replaced; works in terminals, VS Code-family editors and most other apps.
-- **Voice input** — hold right Option (Windows: right Ctrl), speak Chinese, release: the translation is typed into the focused input. Tap for hands-free (10 s silence auto-stop); long dictation is stitched automatically. Filler words are dropped; your clipboard is restored.
+- **Voice input** — hold right Option (Windows: right Ctrl), speak Chinese, release: the translation is typed into the focused input. Tap for hands-free (10 s silence auto-stop); long dictation is stitched automatically. Filler words are dropped; the result stays on your clipboard so you can paste it again.
 - **History & skins** — load / copy / delete / clear history entries, 4 skins, agent-specific prompt rules, `CodeLiteralShield` for code blocks, streaming with hedged requests, Magpie LAN gateway / any OpenAI-compatible relay / Gemini / Claude.
 - macOS + Windows (x64 / ARM64) · MIT open source · keys live in the macOS Keychain / Windows DPAPI · no telemetry.
 

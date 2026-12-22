@@ -649,8 +649,11 @@ final class TranslatorViewModel: ObservableObject {
             case .pasteAtCaret:
                 runDelivery(result, to: app, deleteCount: 0, restoreClipboard: false, done: "✓ 已粘贴\(noun)", fallback: "✓ 已复制\(noun)")
             }
-        case .insert(let app):
-            runDelivery(result, to: app, deleteCount: 0, restoreClipboard: true, done: "✓ 已输入\(noun)", fallback: "已复制 · ⌘V 粘贴")
+        case .insert(let captured):
+            // Re-resolve at delivery time: the user may have moved to another app while the
+            // dictation was still being transcribed or translated.
+            let target = FrontmostAppTracker.shared.liveExternalApp() ?? captured
+            runDelivery(result, to: target, deleteCount: 0, restoreClipboard: false, done: "✓ 已输入\(noun)", fallback: "已复制 · ⌘V 粘贴")
         }
     }
 
@@ -661,6 +664,9 @@ final class TranslatorViewModel: ObservableObject {
             let ok = await TextInjector.deliver(text, to: app, deleteCount: deleteCount, restoreClipboard: restoreClipboard)
             DebugLog.log("runDelivery ok=\(ok) app=\(app?.bundleIdentifier ?? "-") delete=\(deleteCount) restore=\(restoreClipboard)")
             if ok {
+                // The pasted text stays on the clipboard: remember it as ours so 秒译 does not
+                // mistake it for something the user just copied.
+                self.lastOwnClipboardString = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 self.statusMessage = done
                 self.flashCapsule(.success(done), duration: 2.6)
             } else {
@@ -747,7 +753,7 @@ final class TranslatorViewModel: ObservableObject {
         }
         capsuleResetTask?.cancel()
         voiceIntoPanel = intoPanel
-        voiceTargetApp = intoPanel ? nil : FrontmostAppTracker.shared.currentApp
+        voiceTargetApp = intoPanel ? nil : FrontmostAppTracker.shared.liveExternalApp()
         isVoiceActive = true
         capsuleState = .listening("正在听…")
         if intoPanel {
@@ -788,7 +794,8 @@ final class TranslatorViewModel: ObservableObject {
                 sourceText = text
                 translateInternal(text: text, forcedPair: nil, keepInCapsule: true, delivery: .insert(app: app), spoken: true)
             } else {
-                runDelivery(text, to: app, deleteCount: 0, restoreClipboard: true, done: "✓ 已输入原话", fallback: "已复制 · ⌘V 粘贴")
+                let target = FrontmostAppTracker.shared.liveExternalApp() ?? app
+                runDelivery(text, to: target, deleteCount: 0, restoreClipboard: false, done: "✓ 已输入原话", fallback: "已复制 · ⌘V 粘贴")
             }
         }
     }

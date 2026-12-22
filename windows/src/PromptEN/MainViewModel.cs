@@ -403,7 +403,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var noun = pair.TargetNoun;
         if (delivery.Kind == Delivery.Kinds.Insert)
         {
-            RunDelivery(result, delivery.Window, 0, true, $"✓ 已输入{noun}", "已复制 · Ctrl+V 粘贴");
+            // Re-resolve at delivery time: the user may have moved to another app while the
+            // dictation was still being transcribed or translated.
+            RunDelivery(result, LiveExternalWindow(delivery.Window), 0, false, $"✓ 已输入{noun}", "已复制 · Ctrl+V 粘贴");
             return;
         }
         // The translation stays on the clipboard either way (the 1.0 behaviour).
@@ -431,12 +433,22 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// The window the user is in right now, falling back to the window captured when the action began.
+    private IntPtr LiveExternalWindow(IntPtr fallback)
+    {
+        var live = _foreground.Window;
+        return live != IntPtr.Zero && Win32.IsWindow(live) ? live : fallback;
+    }
+
     private async void RunDelivery(string text, IntPtr window, int deleteCount, bool restoreClipboard, string done, string fallback)
     {
         SetCapsule(CapsuleMood.Working, deleteCount > 0 ? "替换中..." : "输入中...");
         var ok = await InputInjector.DeliverAsync(text, window, deleteCount, restoreClipboard);
         if (ok)
         {
+            // The pasted text stays on the clipboard: remember it as ours so 秒译 does not
+            // mistake it for something the user just copied.
+            _lastOwnClipboardText = text.Trim();
             StatusMessage = done;
             Flash(CapsuleMood.Success, done, 2.6);
         }
@@ -537,7 +549,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
         }
         VoiceIntoPanel = intoPanel;
-        _voiceTarget = intoPanel ? IntPtr.Zero : _foreground.Window;
+        _voiceTarget = intoPanel ? IntPtr.Zero : LiveExternalWindow(IntPtr.Zero);
         IsVoiceActive = true;
         SetCapsule(CapsuleMood.Listening, "正在听…");
         if (intoPanel)
@@ -559,7 +571,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void VoiceFinished(string? text, VoiceError? error)
     {
         var intoPanel = VoiceIntoPanel;
-        var target = _voiceTarget;
+        var capturedTarget = _voiceTarget;
         EndVoiceSession();
         if (error is not null || text is null)
         {
@@ -581,11 +593,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         else if (Settings.VoiceTranslateBeforeInsert)
         {
             SourceText = text;
-            TranslateInternal(text, null, true, new Delivery(Delivery.Kinds.Insert, Window: target), spoken: true);
+            TranslateInternal(text, null, true, new Delivery(Delivery.Kinds.Insert, Window: LiveExternalWindow(capturedTarget)), spoken: true);
         }
         else
         {
-            RunDelivery(text, target, 0, true, "✓ 已输入原话", "已复制 · Ctrl+V 粘贴");
+            RunDelivery(text, LiveExternalWindow(capturedTarget), 0, false, "✓ 已输入原话", "已复制 · Ctrl+V 粘贴");
         }
     }
 
