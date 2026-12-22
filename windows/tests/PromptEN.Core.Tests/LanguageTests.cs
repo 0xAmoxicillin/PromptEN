@@ -18,6 +18,9 @@ public class LanguageTests
     [InlineData("用 useEffect 和 fetchData 改一下这个组件", AppLanguage.ZhHans)]
     [InlineData("The error message says \"登录失败\" when the token expires", AppLanguage.EnUS)]
     [InlineData("看下 https://example.com/very/long/path 这个链接", AppLanguage.ZhHans)]
+    [InlineData("Initial Assessment: 漏洞影响面追溯平台 (Vulnerability Impact Surface Traceability Platform). This workspace contains an audit-grade product definition, domain architecture, and a commercial pilot kit for an enterprise intranet security platform: 漏洞影响面追溯平台 (Multi-Source Asset Ingestion & Reverse Vulnerability Localization).", AppLanguage.EnUS)]
+    [InlineData("帮我把 user list 接口加上分页，默认每页 20 条，并补上参数校验，参考 API 文档里的 pagination 和 response schema。", AppLanguage.ZhHans)]
+    [InlineData("帮我解释一下这个报错 The application attempted to use speech recognition but the capability is not declared 是什么意思", AppLanguage.ZhHans)]
     [InlineData("", AppLanguage.ZhHans)]
     public void DetectsTheSameLanguageAsTheMacApp(string text, AppLanguage expected) =>
         Assert.Equal(expected, LanguageDetector.Detect(text));
@@ -34,6 +37,16 @@ public class LanguageTests
     public void LockedTargetFlipsWhenTheTextIsAlreadyInIt()
     {
         var pair = LanguageDetector.ResolvePair("Race conditions only show up under load.", AppLanguage.Auto, AppLanguage.EnUS, "");
+        Assert.Equal(AppLanguage.EnUS, pair.DetectedSource);
+        Assert.Equal(AppLanguage.ZhHans, pair.Target);
+        Assert.True(pair.IsToChinese);
+    }
+
+    [Fact]
+    public void BilingualEnglishReportWithLockedChineseTargetStaysEnglishToChinese()
+    {
+        const string bilingual = "Initial Assessment: 漏洞影响面追溯平台 (Vulnerability Impact Surface Traceability Platform). This workspace contains an audit-grade product definition, domain architecture, and a commercial pilot kit for an enterprise intranet security platform: 漏洞影响面追溯平台 (Multi-Source Asset Ingestion & Reverse Vulnerability Localization).";
+        var pair = LanguageDetector.ResolvePair(bilingual, AppLanguage.Auto, AppLanguage.ZhHans, "");
         Assert.Equal(AppLanguage.EnUS, pair.DetectedSource);
         Assert.Equal(AppLanguage.ZhHans, pair.Target);
         Assert.True(pair.IsToChinese);

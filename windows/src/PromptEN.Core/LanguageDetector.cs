@@ -58,7 +58,9 @@ public static class LanguageDetector
             }
         }
         if (unquotedHan == 0 && plainLatinWords >= 3) return AppLanguage.EnUS;
-        if (plainLatinWords > totalHan * 4 && plainLatinWords >= 6) return AppLanguage.EnUS;
+        // English-dominant text may quote many Chinese terms; a Chinese request with a few English
+        // identifiers stays well under 1.5 Latin words per unquoted Han character.
+        if (plainLatinWords >= 6 && plainLatinWords * 2 >= unquotedHan * 3) return AppLanguage.EnUS;
         return AppLanguage.ZhHans;
     }
 

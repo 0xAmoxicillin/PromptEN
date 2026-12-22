@@ -42,6 +42,9 @@ struct LogicTests {
             ("Tôi muốn sửa lỗi này", .vi),
             ("用 useEffect 和 fetchData 改一下这个组件", .zhHans),
             ("The error message says \"登录失败\" when the token expires", .enUS),
+            ("Initial Assessment: 漏洞影响面追溯平台 (Vulnerability Impact Surface Traceability Platform). This workspace contains an audit-grade product definition, domain architecture, and a commercial pilot kit for an enterprise intranet security platform: 漏洞影响面追溯平台 (Multi-Source Asset Ingestion & Reverse Vulnerability Localization).", .enUS),
+            ("帮我把 user list 接口加上分页，默认每页 20 条，并补上参数校验，参考 API 文档里的 pagination 和 response schema。", .zhHans),
+            ("帮我解释一下这个报错 The application attempted to use speech recognition but the capability is not declared 是什么意思", .zhHans),
         ]
         for (text, expected) in cases {
             equal(LanguageDetector.detectLanguage(of: text), expected, "detect \(text.prefix(12))")
@@ -50,6 +53,10 @@ struct LogicTests {
         equal(smart.target, .enUS, "smartAuto zh -> en")
         let flipped = LanguageDetector.resolvePair(for: "Race conditions only show up under load.", sourceSetting: .auto, targetSetting: .enUS, customLanguageName: "")
         equal(flipped.target, .zhHans, "locked target flips for English input")
+        let bilingual = "Initial Assessment: 漏洞影响面追溯平台 (Vulnerability Impact Surface Traceability Platform). This workspace contains an audit-grade product definition, domain architecture, and a commercial pilot kit for an enterprise intranet security platform: 漏洞影响面追溯平台 (Multi-Source Asset Ingestion & Reverse Vulnerability Localization)."
+        let toChinese = LanguageDetector.resolvePair(for: bilingual, sourceSetting: .auto, targetSetting: .zhHans, customLanguageName: "")
+        equal(toChinese.detectedSource, .enUS, "bilingual English report detected as English")
+        equal(toChinese.target, .zhHans, "locked Chinese target stays Chinese for English report")
         let locked = LanguageDetector.resolvePair(for: "Race conditions only show up under load.", sourceSetting: .zhHans, targetSetting: .enUS, customLanguageName: "")
         equal(locked.badge, "简中→英语", "badge")
     }

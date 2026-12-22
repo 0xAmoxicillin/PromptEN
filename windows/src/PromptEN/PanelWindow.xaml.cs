@@ -280,7 +280,7 @@ public partial class PanelWindow : Window
             : _settings.SourceLanguage.ShortLabel(custom)) + " ▾";
         TargetChip.Content = (_settings.TargetLanguage == AppLanguage.SmartAuto
             ? (hasInput ? $"智能·{pair.Target.ShortLabel(custom)}" : "智能互译")
-            : _settings.TargetLanguage.ShortLabel(custom)) + " ▾";
+            : (hasInput ? pair.Target.ShortLabel(custom) : _settings.TargetLanguage.ShortLabel(custom))) + " ▾";
         ModeChip.Content = _settings.Mode.ShortTitle(pair);
         ModeChip.ToolTip = $"点击切换：{TranslationMode.Precise.Title(pair)} / {TranslationMode.Structured.Title(pair)}";
         ModeChip.Background = _settings.Mode == TranslationMode.Structured ? SkinBrushes.AccentPill(palette) : Muted;

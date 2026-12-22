@@ -697,6 +697,11 @@ struct FloatingMainView: View {
             }
             return "智能互译"
         }
+        // With Source = Auto a locked target that matches the detected source flips direction in
+        // resolvePair; show the language the result will actually be in, not the stale setting.
+        if hasInput {
+            return pair.target.shortLabel(customName: settings.customLanguageName)
+        }
         return settings.targetLanguage.shortLabel(customName: settings.customLanguageName)
     }
 

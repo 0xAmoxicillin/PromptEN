@@ -264,7 +264,10 @@ enum LanguageDetector {
         if unquotedHan == 0 && plainLatinWords >= 3 {
             return .enUS
         }
-        if plainLatinWords > totalHan * 4 && plainLatinWords >= 6 {
+        // Compare Latin words against unquoted Han characters: an English document may quote plenty of
+        // Chinese terms (e.g. a bilingual audit report) and still be English-dominant, while a Chinese
+        // request with a few English identifiers stays well below 1.5 Latin words per Han character.
+        if plainLatinWords >= 6 && plainLatinWords * 2 >= unquotedHan * 3 {
             return .enUS
         }
         return .zhHans
